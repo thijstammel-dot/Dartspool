@@ -1,1 +1,1611 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101411">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #101411;
+      color: white;
+      font-family: Arial, sans-serif;
+      overflow-x: hidden;
+    }
+
+    header {
+      background: #191f1b;
+      padding: 18px 5%;
+      padding-top: max(18px, env(safe-area-inset-top));
+      border-bottom: 1px solid #303b33;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-size: 23px;
+      font-weight: bold;
+    }
+
+    .logo span { color: #32c875; }
+
+    a {
+      color: #55d98b;
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    main {
+      max-width: 850px;
+      margin: 30px auto;
+      padding: 0 20px;
+      padding-bottom: max(25px, env(safe-area-inset-bottom));
+    }
+
+    .card {
+      background: #1c241e;
+      border: 1px solid #344239;
+      padding: 25px;
+      border-radius: 12px;
+      margin-bottom: 22px;
+      min-width: 0;
+    }
+
+    h2, h3 { color: #55d98b; }
+
+    h2 {
+      margin-top: 0;
+      font-size: 22px;
+    }
+
+    label {
+      display: block;
+      margin: 15px 0 7px;
+      color: #ccc;
+      font-size: 14px;
+    }
+
+    input, select {
+      width: 100%;
+      min-width: 0;
+      padding: 13px;
+      background: #101411;
+      color: white;
+      border: 1px solid #465349;
+      border-radius: 7px;
+      font-size: 16px;
+    }
+
+    button {
+      padding: 13px 17px;
+      background: #239d59;
+      color: white;
+      border: none;
+      border-radius: 7px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 12px;
+      font-size: 14px;
+      min-height: 44px;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: wait;
+    }
+
+    .danger { background: #a93636; }
+    .warning { background: #9a7025; }
+    .closed-button { background: #a93636; }
+    .open-button { background: #239d59; }
+
+    .match {
+      background: #18221b;
+      border: 1px solid #344239;
+      border-radius: 10px;
+      padding: 18px;
+      margin-top: 15px;
+      min-width: 0;
+    }
+
+    .score {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .message {
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 7px;
+      display: none;
+      line-height: 1.5;
+    }
+
+    .success {
+      display: block;
+      background: #173d28;
+      color: #a4f0bf;
+    }
+
+    .error {
+      display: block;
+      background: #492020;
+      color: #ffb5b5;
+    }
+
+    #adminContent { display: none; }
+
+    .status {
+      color: #55d98b;
+      font-size: 13px;
+      margin-top: 8px;
+    }
+
+    .round-label {
+      color: #aaa;
+      font-size: 13px;
+      margin-top: 6px;
+    }
+
+    .round-management {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .round-card {
+      background: #18221b;
+      border: 1px solid #344239;
+      border-radius: 10px;
+      padding: 15px;
+      min-width: 0;
+    }
+
+    .round-card h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+    }
+
+    .round-state {
+      font-size: 13px;
+      margin-bottom: 5px;
+      font-weight: bold;
+    }
+
+    .round-state.open { color: #55d98b; }
+    .round-state.closed { color: #ff8585; }
+
+    .round-card button {
+      width: 100%;
+      margin-top: 10px;
+    }
+
+    .round-info {
+      color: #aaa;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .button-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .button-row button { flex: 1; }
+
+    .section-divider {
+      border: 0;
+      border-top: 1px solid #344239;
+      margin: 22px 0;
+    }
+
+    .small-note {
+      color: #aaa;
+      font-size: 13px;
+      line-height: 1.5;
+      margin-top: 8px;
+    }
+
+    .player-item {
+      background: #18221b;
+      border: 1px solid #344239;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 9px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .player-country {
+      color: #aaa;
+      font-size: 13px;
+    }
+    
+    .players-toggle {
+  width: 100%;
+  text-align: left;
+  background: #26352b;
+  border: 1px solid #465349;
+  margin-top: 15px;
+}
+
+.players-toggle:hover {
+  background: #34483a;
+}
+
+#registeredPlayersList {
+  margin-top: 12px;
+}
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .form-grid > div { min-width: 0; }
+
+    @media(max-width: 600px) {
+      header {
+        padding: 15px;
+        padding-top: max(15px, env(safe-area-inset-top));
+      }
+
+      .logo { font-size: 19px; }
+      header a { font-size: 13px; }
+
+      main {
+        margin: 18px auto;
+        padding: 0 12px;
+        padding-bottom: max(20px, env(safe-area-inset-bottom));
+      }
+
+      .card {
+        padding: 17px;
+        border-radius: 10px;
+        margin-bottom: 15px;
+      }
+
+      h2 { font-size: 20px; }
+
+      .round-management {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .round-card { padding: 14px; }
+      .match { padding: 14px; }
+      .score { gap: 8px; }
+
+      button {
+        width: 100%;
+        margin-top: 10px;
+      }
+
+      .button-row { display: block; }
+
+      input, select { font-size: 16px; }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">DARTS<span>POOL</span> BEHEER</div>
+
+  <a href="index.html">
+    Terug naar website
+  </a>
+</header>
+
+<main>
+
+  <!-- INLOGGEN -->
+
+  <div class="card" id="loginCard">
+    <h2>Beheerder inloggen</h2>
+
+    <p style="color:#aaa">
+      Vul de beheerderscode in om de wedstrijden te beheren.
+    </p>
+
+    <label>Beheerderscode</label>
+    <input
+      id="adminCode"
+      type="password"
+      placeholder="Beheerderscode"
+      autocomplete="current-password"
+    >
+
+    <button onclick="login()">INLOGGEN</button>
+
+    <div id="loginMessage" class="message"></div>
+  </div>
+
+
+  <div id="adminContent">
+
+    <!-- SPELERSREGISTER -->
+
+    <div class="card">
+
+      <h2>Spelers en landen beheren</h2>
+
+      <p class="round-info">
+        Registreer iedere darter één keer en koppel hem aan zijn land.
+        De vlag wordt daarna automatisch bij deze speler gebruikt.
+      </p>
+
+      <label>Naam van de speler</label>
+      <input id="registeredPlayerName" placeholder="Bijvoorbeeld Luke Littler">
+
+      <label>Land</label>
+      <select id="registeredPlayerCountry">
+      <option value="Argentinië|ar">Argentinië</option>
+<option value="Australië|au">Australië</option>
+<option value="België|be">België</option>
+<option value="Canada|ca">Canada</option>
+<option value="China|cn">China</option>
+<option value="Tsjechië|cz">Tsjechië</option>
+<option value="Duitsland|de">Duitsland</option>
+<option value="Engeland|gb-eng">Engeland</option>
+<option value="Filipijnen|ph">Filipijnen</option>
+<option value="Hongarije|hu">Hongarije</option>
+<option value="Hongkong|hk">Hongkong</option>
+<option value="Ierland|ie">Ierland</option>
+<option value="India|in">India</option>
+<option value="Japan|jp">Japan</option>
+<option value="Kenia|ke">Kenia</option>
+<option value="Letland|lv">Letland</option>
+<option value="Litouwen|lt">Litouwen</option>
+<option value="Macau|mo">Macau</option>
+<option value="Nederland|nl">Nederland</option>
+<option value="Nieuw-Zeeland|nz">Nieuw-Zeeland</option>
+<option value="Noord-Ierland|gb-nir">Noord-Ierland</option>
+<option value="Noorwegen|no">Noorwegen</option>
+<option value="Oostenrijk|at">Oostenrijk</option>
+<option value="Polen|pl">Polen</option>
+<option value="Portugal|pt">Portugal</option>
+<option value="Schotland|gb-sct">Schotland</option>
+<option value="Spanje|es">Spanje</option>
+<option value="Turkije|tr">Turkije</option>
+<option value="Verenigde Staten|us">Verenigde Staten</option>
+<option value="Wales|gb-wls">Wales</option>
+<option value="Zuid-Afrika|za">Zuid-Afrika</option>
+<option value="Zweden|se">Zweden</option>
+      </select>
+
+      <p class="small-note">
+        Als een speler al bestaat, wordt zijn land bijgewerkt.
+        Je hoeft een speler dus niet opnieuw aan te maken.
+      </p>
+
+      <button onclick="saveRegisteredPlayer()">
+        SPELER OPSLAAN
+      </button>
+
+      <div id="playerMessage" class="message"></div>
+
+      <hr class="section-divider">
+
+      <button
+  type="button"
+  id="playersToggle"
+  class="players-toggle"
+  onclick="toggleRegisteredPlayers()"
+>
+  ▶ Geregistreerde spelers openen
+</button>
+
+<div id="registeredPlayersList" style="display:none;">
+  Spelers laden...
+</div>
+
+    </div>
+
+
+    <!-- RONDES OPENEN EN SLUITEN -->
+
+    <div class="card">
+
+      <h2>Rondes beheren</h2>
+
+      <p class="round-info">
+        Hier kun je per ronde bepalen of deelnemers nog voorspellingen
+        mogen invullen of aanpassen.
+      </p>
+
+      <p class="round-info">
+        Een gesloten ronde blokkeert nieuwe voorspellingen en wijzigingen.
+        Bestaande voorspellingen blijven gewoon bewaard.
+      </p>
+
+      <div id="roundManagement" class="round-management">
+        Rondes laden...
+      </div>
+
+      <div id="roundMessage" class="message"></div>
+
+      <hr class="section-divider">
+
+      <div class="button-row">
+        <button onclick="changeAllRounds(true)">
+          ALLE RONDES OPENEN
+        </button>
+
+        <button class="danger" onclick="changeAllRounds(false)">
+          ALLE RONDES SLUITEN
+        </button>
+      </div>
+
+    </div>
+
+
+    <!-- WEDSTRIJD TOEVOEGEN -->
+
+    <div class="card">
+
+      <h2>Wedstrijd toevoegen</h2>
+
+      <label>Speler 1</label>
+      <select id="player1">
+        <option value="">Kies speler 1</option>
+      </select>
+
+      <label>Speler 2</label>
+      <select id="player2">
+        <option value="">Kies speler 2</option>
+      </select>
+
+      <label>Ronde</label>
+      <select id="matchRound">
+        <option>Ronde 1</option>
+        <option>Ronde 2</option>
+        <option>Ronde 3</option>
+        <option>Ronde 4</option>
+        <option>Kwartfinales</option>
+        <option>Halve finales</option>
+        <option>Finale</option>
+      </select>
+
+      <label>Speeldatum</label>
+      <input id="matchDate" type="date">
+
+      <label>Speeltijd</label>
+      <input id="matchTime" type="time">
+
+      <hr class="section-divider">
+
+      <h3>Winstkansen</h3>
+
+      <p class="round-info">
+        Vul de verwachte winstkansen in. Samen moeten ze 100% zijn.
+      </p>
+
+      <label id="addProbabilityLabel1">
+        Winstkans volgens bookmakers – speler 1 (%)
+      </label>
+      <input
+        id="addProbability1"
+        type="number"
+        min="0"
+        max="100"
+        step="0.1"
+        placeholder="Bijvoorbeeld 65"
+      >
+
+      <label id="addProbabilityLabel2">
+        Winstkans volgens bookmakers – speler 2 (%)
+      </label>
+      <input
+        id="addProbability2"
+        type="number"
+        min="0"
+        max="100"
+        step="0.1"
+        placeholder="Bijvoorbeeld 35"
+      >
+
+      <button onclick="addMatch()">
+        WEDSTRIJD TOEVOEGEN
+      </button>
+
+      <div id="addMessage" class="message"></div>
+
+    </div>
+
+
+    <!-- WEDSTRIJDEN BEHEREN -->
+
+    <div class="card">
+
+      <h2>Wedstrijden beheren</h2>
+
+      <p style="color:#aaa; line-height:1.5">
+        Vul de officiële uitslagen in. De punten worden automatisch
+        berekend volgens de ronde.
+      </p>
+
+      <p class="round-info">
+        Pas hieronder meerdere wedstrijden aan. Sla daarna alle wijzigingen
+        tegelijk op met de groene knop. Officiële uitslagen blijven apart opgeslagen.
+      </p>
+
+      <button id="saveAllMatchesButton" onclick="saveAllMatchChanges()">
+        ALLE WIJZIGINGEN DOORVOEREN
+      </button>
+
+      <div id="batchSaveMessage" class="message"></div>
+
+      <div id="matchList">
+        Wedstrijden laden...
+      </div>
+
+    </div>
+
+  </div>
+
+</main>
+
+
+<script>
+const API_URL = 'https://script.google.com/macros/s/AKfycbznaLxb5A-0WFKjONQ9Y7nlF6TBOz0VDHTP6_5Ei3nglwKWiGio1ecn6be7bNW4VXCu/exec';
+
+function createGasRunner(successHandler, failureHandler) {
+  return new Proxy({}, {
+    get: function(_, prop) {
+      if (prop === 'withSuccessHandler') {
+        return function(fn) {
+          return createGasRunner(fn, failureHandler);
+        };
+      }
+      if (prop === 'withFailureHandler') {
+        return function(fn) {
+          return createGasRunner(successHandler, fn);
+        };
+      }
+      return function() {
+        const args = Array.prototype.slice.call(arguments);
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: String(prop), args: args })
+        })
+        .then(function(res) { return res.json(); })
+        .then(function(json) {
+          if (json && json.ok) {
+            if (typeof successHandler === 'function') successHandler(json.data);
+          } else {
+            const err = new Error((json && json.error) || 'Onbekende serverfout.');
+            if (typeof failureHandler === 'function') failureHandler(err);
+          }
+        })
+        .catch(function(err) {
+          if (typeof failureHandler === 'function') failureHandler(err);
+        });
+      };
+    }
+  });
+}
+
+if (!window.google || !window.google.script || !window.google.script.run) {
+  window.google = window.google || {};
+  window.google.script = window.google.script || {};
+  window.google.script.run = createGasRunner(null, null);
+}
+let adminCode = '';
+let roundStatuses = {};
+let pendingMatchEdits = [];
+let registeredPlayers = [];
+let editingPlayerName = null;
+
+const ROUNDS = [
+  'Ronde 1',
+  'Ronde 2',
+  'Ronde 3',
+  'Ronde 4',
+  'Kwartfinales',
+  'Halve finales',
+  'Finale'
+];
+
+
+// ==========================================
+// ALGEMENE HULPFUNCTIES
+// ==========================================
+
+function message(id, text, success) {
+  const el = document.getElementById(id);
+
+  el.textContent = text;
+  el.className = 'message ' + (success ? 'success' : 'error');
+}
+
+function createOption(value, text) {
+  const option = document.createElement('option');
+  option.value = value;
+  option.textContent = text;
+  return option;
+}
+
+function updateProbabilityLabels() {
+  const p1 = document.getElementById('player1');
+  const p2 = document.getElementById('player2');
+
+  document.getElementById('addProbabilityLabel1').textContent =
+    'Winstkans volgens bookmakers – ' +
+    (p1.value || 'speler 1') + ' (%)';
+
+  document.getElementById('addProbabilityLabel2').textContent =
+    'Winstkans volgens bookmakers – ' +
+    (p2.value || 'speler 2') + ' (%)';
+}
+
+
+// ==========================================
+// INLOGGEN
+// ==========================================
+
+function login() {
+  const code = document.getElementById('adminCode').value;
+
+  if (!code) {
+    message('loginMessage', 'Vul de beheerderscode in.', false);
+    return;
+  }
+
+  adminCode = code;
+
+  google.script.run
+    .withSuccessHandler(function() {
+      document.getElementById('loginCard').style.display = 'none';
+      document.getElementById('adminContent').style.display = 'block';
+
+      loadRoundStatuses();
+      loadPlayers();
+      loadMatches();
+    })
+    .withFailureHandler(function(error) {
+      adminCode = '';
+
+      message(
+        'loginMessage',
+        error.message || 'Inloggen is mislukt.',
+        false
+      );
+    })
+    .checkAdminLogin(code);
+}
+
+
+// ==========================================
+// SPELERSREGISTER LADEN
+// ==========================================
+
+function loadPlayers() {
+  const container = document.getElementById('registeredPlayersList');
+
+  container.textContent = 'Spelers laden...';
+
+  google.script.run
+    .withSuccessHandler(function(players) {
+      registeredPlayers = players || [];
+
+      renderRegisteredPlayers();
+      populatePlayerSelects();
+    })
+    .withFailureHandler(function(error) {
+      container.textContent =
+        error.message || 'Spelers laden is mislukt.';
+    })
+    .getAdminPlayers(adminCode);
+}
+function toggleRegisteredPlayers() {
+  const list = document.getElementById('registeredPlayersList');
+  const button = document.getElementById('playersToggle');
+
+  const isClosed = list.style.display === 'none';
+
+  list.style.display = isClosed ? 'block' : 'none';
+
+  button.textContent = isClosed
+    ? '▼ Geregistreerde spelers sluiten'
+    : '▶ Geregistreerde spelers openen';
+}
+
+
+// ==========================================
+// GEREGISTREERDE SPELERS WEERGEVEN
+// ==========================================
+
+function renderRegisteredPlayers() {
+  const container = document.getElementById('registeredPlayersList');
+
+  container.innerHTML = '';
+
+  if (registeredPlayers.length === 0) {
+    container.textContent = 'Er zijn nog geen spelers geregistreerd.';
+    return;
+  }
+
+  registeredPlayers.forEach(function(player) {
+    const item = document.createElement('div');
+    item.className = 'player-item';
+
+    const info = document.createElement('div');
+
+    const name = document.createElement('strong');
+    name.textContent = player.name;
+
+    const country = document.createElement('div');
+    country.className = 'player-country';
+    country.textContent = player.country;
+
+    info.appendChild(name);
+    info.appendChild(country);
+
+    const buttons = document.createElement('div');
+
+    const edit = document.createElement('button');
+    edit.textContent = 'AANPASSEN';
+    edit.className = 'warning';
+    edit.style.marginTop = '0';
+
+    edit.onclick = function() {
+      editRegisteredPlayer(player);
+    };
+
+    const remove = document.createElement('button');
+    remove.textContent = 'VERWIJDEREN';
+    remove.className = 'danger';
+    remove.style.marginTop = '0';
+
+    remove.onclick = function() {
+      removeRegisteredPlayer(player);
+    };
+
+    buttons.appendChild(edit);
+    buttons.appendChild(remove);
+
+    item.appendChild(info);
+    item.appendChild(buttons);
+
+    container.appendChild(item);
+  });
+}
+function editRegisteredPlayer(player) {
+editingPlayerName = player.name;
+
+document.getElementById('registeredPlayerName').value = player.name;
+
+document.querySelector('#registeredPlayerName')
+  .parentElement.querySelector('button').textContent = 'WIJZIGINGEN OPSLAAN';
+
+  const countrySelect =
+    document.getElementById('registeredPlayerCountry');
+
+  countrySelect.value = player.country + '|' + player.countryCode;
+
+  if (countrySelect.value === '') {
+    alert('Dit land staat niet in de keuzelijst.');
+  }
+
+  document.getElementById('playerMessage').textContent =
+    'Pas de gegevens aan en sla de speler op met de knop hieronder.';
+
+  document.getElementById('playerMessage').className = 'message success';
+
+  window.scrollTo({
+    top: 0,
+    behavior: 'smooth'
+  });
+}
+function removeRegisteredPlayer(player) {
+  if (!confirm(
+    'Weet je zeker dat je ' + player.name + ' wilt verwijderen uit het spelersregister?'
+  )) {
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      message(
+        'playerMessage',
+        result.message || 'Speler verwijderd!',
+        true
+      );
+
+      loadPlayers();
+    })
+    .withFailureHandler(function(error) {
+      message(
+        'playerMessage',
+        error.message || 'Speler verwijderen is mislukt.',
+        false
+      );
+    })
+    .deletePlayer(player.name, adminCode);
+}
+
+// ==========================================
+// SPELER OPSLAAN
+// ==========================================
+
+function saveRegisteredPlayer() {
+  const name = document.getElementById('registeredPlayerName').value.trim();
+  const countryValue = document.getElementById('registeredPlayerCountry').value;
+
+  if (!name || !countryValue) {
+    message('playerMessage', 'Vul een spelersnaam in en kies een land.', false);
+    return;
+  }
+
+  const parts = countryValue.split('|');
+  const country = parts[0];
+  const countryCode = parts[1];
+
+  const successHandler = function(result) {
+    message('playerMessage', result.message || 'Speler opgeslagen!', true);
+
+    document.getElementById('registeredPlayerName').value = '';
+    document.getElementById('registeredPlayerCountry').value = '';
+
+    editingPlayerName = null;
+
+    const button = document.querySelector(
+      '#registeredPlayerName'
+    ).parentElement.querySelector('button');
+
+    button.textContent = 'SPELER OPSLAAN';
+
+    loadPlayers();
+  };
+
+  const failureHandler = function(error) {
+    message(
+      'playerMessage',
+      error.message || 'Speler opslaan is mislukt.',
+      false
+    );
+  };
+
+  const request = google.script.run
+    .withSuccessHandler(successHandler)
+    .withFailureHandler(failureHandler);
+
+  if (editingPlayerName !== null) {
+    request.updatePlayer(
+      editingPlayerName,
+      name,
+      country,
+      countryCode,
+      adminCode
+    );
+  } else {
+    request.savePlayer(
+      name,
+      country,
+      countryCode,
+      adminCode
+    );
+  }
+}
+
+
+// ==========================================
+// SPELERSKEUZES VULLEN
+// ==========================================
+
+function populatePlayerSelects() {
+  const selects = [
+    document.getElementById('player1'),
+    document.getElementById('player2')
+  ];
+
+  selects.forEach(function(select, index) {
+    const previousValue = select.value;
+
+    select.innerHTML = '';
+
+    select.appendChild(
+      createOption(
+        '',
+        index === 0 ? 'Kies speler 1' : 'Kies speler 2'
+      )
+    );
+
+    const players = [...registeredPlayers];
+
+    // Bestaande naam toevoegen als die nog niet in de lijst staat
+    if (
+      previousValue &&
+      !players.some(p =>
+        String(p.name).trim().toLowerCase() ===
+        previousValue.trim().toLowerCase()
+      )
+    ) {
+      players.push({
+        name: previousValue
+      });
+    }
+
+    players.sort((a, b) =>
+      a.name.localeCompare(b.name)
+    );
+
+    players.forEach(function(player) {
+      select.appendChild(
+        createOption(player.name, player.name)
+      );
+    });
+
+    select.value = previousValue;
+  });
+
+  updateProbabilityLabels();
+}
+
+
+// ==========================================
+// RONDESTATUSSEN OPHALEN
+// ==========================================
+
+function loadRoundStatuses() {
+  const container = document.getElementById('roundManagement');
+
+  container.textContent = 'Rondes laden...';
+
+  google.script.run
+    .withSuccessHandler(function(statuses) {
+      roundStatuses = statuses || {};
+      renderRoundStatuses();
+    })
+    .withFailureHandler(function(error) {
+      container.textContent =
+        'Kon de rondes niet laden: ' +
+        (error.message || 'Onbekende fout.');
+    })
+    .getRoundStatuses();
+}
+
+
+// ==========================================
+// RONDES WEERGEVEN
+// ==========================================
+
+function renderRoundStatuses() {
+  const container = document.getElementById('roundManagement');
+
+  container.innerHTML = '';
+
+  ROUNDS.forEach(function(round) {
+    const isOpen = roundStatuses[round] !== false;
+
+    const card = document.createElement('div');
+    card.className = 'round-card';
+
+    const title = document.createElement('h3');
+    title.textContent = round;
+    card.appendChild(title);
+
+    const state = document.createElement('div');
+
+    state.className = 'round-state ' +
+      (isOpen ? 'open' : 'closed');
+
+    state.textContent = isOpen ? '● OPEN' : '● GESLOTEN';
+
+    card.appendChild(state);
+
+    const description = document.createElement('div');
+    description.className = 'round-info';
+
+    description.textContent = isOpen
+      ? 'Deelnemers kunnen voorspellingen invullen.'
+      : 'Voorspellingen invullen en aanpassen is geblokkeerd.';
+
+    card.appendChild(description);
+
+    const button = document.createElement('button');
+
+    button.textContent = isOpen
+      ? 'RONDE SLUITEN'
+      : 'RONDE OPENEN';
+
+    button.className = isOpen
+      ? 'closed-button'
+      : 'open-button';
+
+    button.onclick = function() {
+      changeRoundStatus(round, !isOpen);
+    };
+
+    card.appendChild(button);
+    container.appendChild(card);
+  });
+}
+
+
+// ==========================================
+// ÉÉN RONDE OPENEN OF SLUITEN
+// ==========================================
+
+function changeRoundStatus(round, isOpen) {
+  const confirmation = isOpen
+    ? 'Weet je zeker dat je ' + round + ' weer wilt openen?'
+    : 'Weet je zeker dat je ' + round + ' wilt sluiten? De bestaande voorspellingen blijven bewaard.';
+
+  if (!confirm(confirmation)) return;
+
+  const buttons = document.querySelectorAll('#roundManagement button');
+
+  buttons.forEach(function(button) {
+    button.disabled = true;
+  });
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      message(
+        'roundMessage',
+        result.message || round + ' is aangepast.',
+        true
+      );
+
+      loadRoundStatuses();
+    })
+    .withFailureHandler(function(error) {
+      message(
+        'roundMessage',
+        error.message || 'De ronde kon niet worden aangepast.',
+        false
+      );
+
+      loadRoundStatuses();
+    })
+    .setRoundStatus(round, isOpen, adminCode);
+}
+
+
+// ==========================================
+// ALLE RONDES OPENEN OF SLUITEN
+// ==========================================
+
+function changeAllRounds(isOpen) {
+  const action = isOpen ? 'alle rondes openen' : 'alle rondes sluiten';
+
+  if (!confirm('Weet je zeker dat je ' + action + '?')) {
+    return;
+  }
+
+  changeAllRoundsOneByOne(isOpen, 0);
+}
+
+function changeAllRoundsOneByOne(isOpen, index) {
+  if (index >= ROUNDS.length) {
+    message(
+      'roundMessage',
+      isOpen
+        ? 'Alle rondes zijn geopend.'
+        : 'Alle rondes zijn gesloten.',
+      true
+    );
+
+    loadRoundStatuses();
+    return;
+  }
+
+  const round = ROUNDS[index];
+
+  google.script.run
+    .withSuccessHandler(function() {
+      changeAllRoundsOneByOne(isOpen, index + 1);
+    })
+    .withFailureHandler(function(error) {
+      message(
+        'roundMessage',
+        'Fout bij ' + round + ': ' +
+        (error.message || 'Onbekende fout.'),
+        false
+      );
+
+      loadRoundStatuses();
+    })
+    .setRoundStatus(round, isOpen, adminCode);
+}
+
+
+// ==========================================
+// WEDSTRIJD TOEVOEGEN
+// ==========================================
+
+function addMatch() {
+  const p1 = document.getElementById('player1').value;
+  const p2 = document.getElementById('player2').value;
+  const round = document.getElementById('matchRound').value;
+  const matchDate = document.getElementById('matchDate').value;
+  const matchTime = document.getElementById('matchTime').value;
+
+  const probability1 = document.getElementById('addProbability1').value;
+  const probability2 = document.getElementById('addProbability2').value;
+
+  if (!p1 || !p2) {
+    message('addMessage', 'Kies beide spelers.', false);
+    return;
+  }
+
+  if (p1 === p2) {
+    message('addMessage', 'Een speler kan niet tegen zichzelf spelen.', false);
+    return;
+  }
+
+  if (
+    (probability1 === '' && probability2 !== '') ||
+    (probability1 !== '' && probability2 === '')
+  ) {
+    message('addMessage', 'Vul beide winstkansen in.', false);
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      message('addMessage', result.message, true);
+
+      document.getElementById('player1').value = '';
+      document.getElementById('player2').value = '';
+      document.getElementById('matchDate').value = '';
+      document.getElementById('matchTime').value = '';
+      document.getElementById('addProbability1').value = '';
+      document.getElementById('addProbability2').value = '';
+
+      updateProbabilityLabels();
+      loadMatches();
+    })
+    .withFailureHandler(function(error) {
+      message(
+        'addMessage',
+        error.message || 'Wedstrijd toevoegen is mislukt.',
+        false
+      );
+    })
+    .addMatch(
+      p1,
+      p2,
+      round,
+      matchDate,
+      matchTime,
+      probability1,
+      probability2,
+      adminCode
+    );
+}
+
+
+// ==========================================
+// WEDSTRIJDEN LADEN
+// ==========================================
+
+function loadMatches() {
+  const list = document.getElementById('matchList');
+
+  list.textContent = 'Wedstrijden laden...';
+  pendingMatchEdits = [];
+
+  google.script.run
+    .withSuccessHandler(function(matches) {
+      list.innerHTML = '';
+
+      if (!matches || matches.length === 0) {
+        list.textContent = 'Er zijn nog geen wedstrijden.';
+        return;
+      }
+
+      matches.forEach(function(match) {
+        const card = document.createElement('div');
+        card.className = 'match';
+
+        // SPELERS
+
+        const title = document.createElement('h3');
+        title.textContent = match.player1 + ' - ' + match.player2;
+        card.appendChild(title);
+
+        // RONDE
+
+        const round = document.createElement('div');
+        round.className = 'round-label';
+        round.textContent = match.round || 'Ronde 1';
+        card.appendChild(round);
+
+        // DATUM EN TIJD
+
+        const schedule = document.createElement('div');
+        schedule.className = 'round-label';
+
+        if (match.matchDate || match.matchTime) {
+          schedule.textContent =
+            (match.matchDate || 'Datum onbekend') +
+            ' om ' +
+            (match.matchTime || 'Tijd onbekend');
+
+          card.appendChild(schedule);
+        }
+
+        // STATUS
+
+        const status = document.createElement('div');
+        status.className = 'status';
+        status.textContent = match.status;
+        card.appendChild(status);
+
+        // WEDSTRIJD AANPASSEN
+
+        const editButton = document.createElement('button');
+        editButton.textContent = 'WEDSTRIJD AANPASSEN';
+        editButton.className = 'warning';
+
+        const editPanel = document.createElement('div');
+        editPanel.style.display = 'none';
+        editPanel.style.marginTop = '15px';
+
+        const editPlayer1 = document.createElement('select');
+        const editPlayer2 = document.createElement('select');
+
+        function fillEditPlayerSelect(select, currentName, placeholder) {
+          select.innerHTML = '';
+          select.appendChild(createOption('', placeholder));
+
+          let currentExists = false;
+
+          registeredPlayers.forEach(function(player) {
+            select.appendChild(
+              createOption(player.name, player.name)
+            );
+
+            if (player.name === currentName) {
+              currentExists = true;
+            }
+          });
+
+          if (currentName && !currentExists) {
+            select.appendChild(
+              createOption(
+                currentName,
+                currentName + ' (niet geregistreerd)'
+              )
+            );
+          }
+
+          select.value = currentName;
+        }
+
+        fillEditPlayerSelect(
+          editPlayer1,
+          match.player1,
+          'Kies speler 1'
+        );
+
+        fillEditPlayerSelect(
+          editPlayer2,
+          match.player2,
+          'Kies speler 2'
+        );
+
+        const editRound = document.createElement('select');
+
+        ROUNDS.forEach(function(roundName) {
+          const option = createOption(roundName, roundName);
+          editRound.appendChild(option);
+        });
+
+        editRound.value = match.round || 'Ronde 1';
+
+        const editDate = document.createElement('input');
+        editDate.type = 'date';
+        editDate.value = match.matchDate || '';
+
+        const editTime = document.createElement('input');
+        editTime.type = 'time';
+        editTime.value = match.matchTime || '';
+
+        const probabilityLabel1 = document.createElement('label');
+        probabilityLabel1.textContent =
+          'Winstkans volgens bookmakers – ' + match.player1 + ' (%)';
+
+        const editProbability1 = document.createElement('input');
+        editProbability1.type = 'number';
+        editProbability1.min = '0';
+        editProbability1.max = '100';
+        editProbability1.step = '0.1';
+        editProbability1.placeholder = 'Bijvoorbeeld 65';
+        editProbability1.value =
+          match.winProbability1 == null ? '' : match.winProbability1;
+
+        const probabilityLabel2 = document.createElement('label');
+        probabilityLabel2.textContent =
+          'Winstkans volgens bookmakers – ' + match.player2 + ' (%)';
+
+        const editProbability2 = document.createElement('input');
+        editProbability2.type = 'number';
+        editProbability2.min = '0';
+        editProbability2.max = '100';
+        editProbability2.step = '0.1';
+        editProbability2.placeholder = 'Bijvoorbeeld 35';
+        editProbability2.value =
+          match.winProbability2 == null ? '' : match.winProbability2;
+
+        editPlayer1.onchange = function() {
+          probabilityLabel1.textContent =
+            'Winstkans volgens bookmakers – ' +
+            (editPlayer1.value || 'speler 1') + ' (%)';
+        };
+
+        editPlayer2.onchange = function() {
+          probabilityLabel2.textContent =
+            'Winstkans volgens bookmakers – ' +
+            (editPlayer2.value || 'speler 2') + ' (%)';
+        };
+
+        const cancelEdit = document.createElement('button');
+        cancelEdit.textContent = 'BEWERKEN VERBERGEN';
+        cancelEdit.className = 'danger';
+
+        editPanel.appendChild(editPlayer1);
+        editPanel.appendChild(editPlayer2);
+        editPanel.appendChild(editRound);
+        editPanel.appendChild(editDate);
+        editPanel.appendChild(editTime);
+        editPanel.appendChild(probabilityLabel1);
+        editPanel.appendChild(editProbability1);
+        editPanel.appendChild(probabilityLabel2);
+        editPanel.appendChild(editProbability2);
+        editPanel.appendChild(cancelEdit);
+
+        pendingMatchEdits.push({
+          id: match.id,
+          player1: editPlayer1,
+          player2: editPlayer2,
+          round: editRound,
+          matchDate: editDate,
+          matchTime: editTime,
+          probability1: editProbability1,
+          probability2: editProbability2
+        });
+
+        editButton.onclick = function() {
+          editPanel.style.display =
+            editPanel.style.display === 'none' ? 'block' : 'none';
+        };
+
+        cancelEdit.onclick = function() {
+          editPanel.style.display = 'none';
+        };
+
+        card.appendChild(editButton);
+        card.appendChild(editPanel);
+
+        // UITSLAGVELDEN
+
+        const score = document.createElement('div');
+        score.className = 'score';
+
+        const input1 = document.createElement('input');
+        input1.type = 'number';
+        input1.min = '0';
+        input1.max = '20';
+        input1.step = '1';
+        input1.placeholder = match.player1 + ' sets';
+        input1.value = match.sets1 === '' ? '' : match.sets1;
+
+        const input2 = document.createElement('input');
+        input2.type = 'number';
+        input2.min = '0';
+        input2.max = '20';
+        input2.step = '1';
+        input2.placeholder = match.player2 + ' sets';
+        input2.value = match.sets2 === '' ? '' : match.sets2;
+
+        score.appendChild(input1);
+        score.appendChild(input2);
+        card.appendChild(score);
+
+        // UITSLAG OPSLAAN
+
+        const save = document.createElement('button');
+        save.textContent = 'UITSLAG OPSLAAN';
+
+        save.onclick = function() {
+          if (input1.value === '' || input2.value === '') {
+            alert('Vul beide setstanden in.');
+            return;
+          }
+
+          save.disabled = true;
+
+          google.script.run
+            .withSuccessHandler(function(result) {
+              alert(result.message);
+              loadMatches();
+            })
+            .withFailureHandler(function(error) {
+              alert(error.message);
+              save.disabled = false;
+            })
+            .setMatchResult(
+              match.id,
+              input1.value,
+              input2.value,
+              adminCode
+            );
+        };
+
+        card.appendChild(save);
+
+        // UITSLAG ONGEDAAN MAKEN
+
+        if (match.status === 'Gespeeld') {
+          const undo = document.createElement('button');
+          undo.textContent = 'UITSLAG ONGEDAAN MAKEN';
+          undo.className = 'warning';
+
+          undo.onclick = function() {
+            if (!confirm(
+              'Weet je zeker dat je deze uitslag ongedaan wilt maken? ' +
+              'De voorspellingen blijven bestaan, maar de punten worden nul.'
+            )) {
+              return;
+            }
+
+            undo.disabled = true;
+
+            google.script.run
+              .withSuccessHandler(function(result) {
+                alert(result.message);
+                loadMatches();
+              })
+              .withFailureHandler(function(error) {
+                alert(error.message);
+                undo.disabled = false;
+              })
+              .resetMatchResult(match.id, adminCode);
+          };
+
+          card.appendChild(undo);
+        }
+
+        // WEDSTRIJD VERWIJDEREN
+
+        const remove = document.createElement('button');
+        remove.textContent = 'WEDSTRIJD VERWIJDEREN';
+        remove.className = 'danger';
+
+        remove.onclick = function() {
+          if (!confirm(
+            'Weet je zeker dat je deze wedstrijd wilt verwijderen? ' +
+            'Alle voorspellingen voor deze wedstrijd worden ook verwijderd.'
+          )) {
+            return;
+          }
+
+          remove.disabled = true;
+
+          google.script.run
+            .withSuccessHandler(function(result) {
+              alert(result.message);
+              loadMatches();
+            })
+            .withFailureHandler(function(error) {
+              alert(error.message);
+              remove.disabled = false;
+            })
+            .deleteMatch(match.id, adminCode);
+        };
+
+        card.appendChild(remove);
+        list.appendChild(card);
+      });
+    })
+    .withFailureHandler(function(error) {
+      list.textContent =
+        error.message || 'Wedstrijden laden is mislukt.';
+    })
+    .getAdminMatches(adminCode);
+}
+
+
+// ==========================================
+// ALLE WEDSTRIJDWIJZIGINGEN OPSLAAN
+// ==========================================
+
+function saveAllMatchChanges() {
+  const button = document.getElementById('saveAllMatchesButton');
+
+  const updates = pendingMatchEdits.map(function(item) {
+    return {
+      id: item.id,
+      player1: item.player1.value,
+      player2: item.player2.value,
+      round: item.round.value,
+      matchDate: item.matchDate.value,
+      matchTime: item.matchTime.value,
+      winProbability1: item.probability1.value,
+      winProbability2: item.probability2.value
+    };
+  });
+
+  if (updates.length === 0) {
+    message(
+      'batchSaveMessage',
+      'Er zijn geen wedstrijden om op te slaan.',
+      false
+    );
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = 'ALLE WIJZIGINGEN OPSLAAN...';
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      message(
+        'batchSaveMessage',
+        result.message || 'Alle wijzigingen zijn opgeslagen.',
+        true
+      );
+
+      loadMatches();
+
+      button.disabled = false;
+      button.textContent = 'ALLE WIJZIGINGEN DOORVOEREN';
+    })
+    .withFailureHandler(function(error) {
+      message(
+        'batchSaveMessage',
+        error.message ||
+          'Opslaan is mislukt. Er zijn geen wijzigingen doorgevoerd.',
+        false
+      );
+
+      button.disabled = false;
+      button.textContent = 'ALLE WIJZIGINGEN DOORVOEREN';
+    })
+    .updateMatchesBatch(updates, adminCode);
+}
+
+
+// ==========================================
+// EVENT LISTENERS
+// ==========================================
+
+document.getElementById('player1').addEventListener(
+  'change',
+  updateProbabilityLabels
+);
+
+document.getElementById('player2').addEventListener(
+  'change',
+  updateProbabilityLabels
+);
+
+</script>
+
+</body>
+</html>
