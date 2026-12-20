@@ -1,30 +1,3747 @@
+
 <!DOCTYPE html>
-<html lang="nl">
+<html>
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#0d1410">
+  <base target="_top">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <title>DartsPool Test</title>
-  <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: #0d1410;
-      color: #ffffff;
-      font-family: -apple-system, sans-serif;
-      min-height: 100vh;
-    }
-    header {
-      padding: calc(env(safe-area-inset-top) + 12px) 16px 12px;
-      background-color: #0d1410;
-      font-weight: bold;
-    }
-  </style>
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="DartsPool 2027">
+  <meta name="theme-color" content="#101411">
+  <meta name="background-color" content="#101411">
+  <link rel="icon" type="image/png" href="https://2tmu19vfde.ucarecd.net/de6490c0-89c6-4e51-8523-bd4f2154cd58/-/format/png/?v=3">
+<link rel="shortcut icon" type="image/png" href="https://2tmu19vfde.ucarecd.net/de6490c0-89c6-4e51-8523-bd4f2154cd58/-/format/png/?v=3">
+<link rel="apple-touch-icon" sizes="180x180" href="https://2tmu19vfde.ucarecd.net/de6490c0-89c6-4e51-8523-bd4f2154cd58/-/format/png/?v=3">
+
+<style>
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root { color-scheme: dark; }
+
+html {
+  width: 100%;
+  min-height: 100%;
+  background: #101411 !important;
+  background-color: #101411 !important;
+}
+
+body {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100svh;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  background: #101411 !important;
+  color: white;
+  font-family: Arial, sans-serif;
+  overflow-x: hidden;
+  padding-bottom: env(safe-area-inset-bottom);
+  padding-left: env(safe-area-inset-left);
+  padding-right: env(safe-area-inset-right);
+}
+
+button, input, select { font-family: inherit; }
+
+button {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+/* BOVENBALK */
+
+header {
+  background: #101411;
+  border-bottom: 1px solid #303b33;
+  padding: 12px 4%;
+  padding-top: max(12px, env(safe-area-inset-top));
+  position: relative;
+  z-index: 5;
+  flex-shrink: 0;
+}
+
+.top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 24px;
+  font-weight: bold;
+  min-width: 0;
+}
+
+.brand img {
+  width: 43px;
+  height: 43px;
+  object-fit: contain;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.brand span { color: #32c875; }
+
+.admin-link {
+  color: #55d98b;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: bold;
+  padding: 10px 0 10px 8px;
+  white-space: nowrap;
+}
+
+.active-pool-bar {
+  display: none;
+  background: #173d28;
+  color: #a4f0bf;
+  padding: 12px 13px;
+  margin: 10px -4% -12px;
+  font-size: 15px;
+  border-top: 1px solid #2c6843;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+
+.active-pool-bar.visible { display: block; }
+
+/* NAVIGATIE */
+
+nav {
+  display: flex;
+  gap: 12px;
+  margin-top: 15px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 2px 0 8px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+nav::-webkit-scrollbar { display: none; }
+
+nav button {
+  flex: 0 0 auto;
+  width: auto;
+  min-height: 99px;
+  margin: 0;
+  padding: 29px 38px;
+  border-radius: 16px;
+  border: 1px solid #3b4a40;
+  background: #27332b;
+  color: #ddd;
+  font-size: 29px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+
+nav button.active {
+  background: #239d59;
+  color: white;
+  border-color: #239d59;
+}
+
+nav button:hover { background: #2cbd6d; }
+
+/* PAGINA-INDELING */
+
+main.content {
+  max-width: 1000px;
+  width: 100%;
+  margin: 25px auto 0;
+  padding: 0 16px 20px;
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+main.content > section:not(.hidden) {
+  flex: 1 0 auto;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.section-title {
+  font-size: 29px;
+  margin: 0 0 22px;
+  line-height: 1.3;
+  flex-shrink: 0;
+}
+
+.card {
+  background: #1c241e;
+  border: 1px solid #344239;
+  padding: 24px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  min-width: 0;
+}
+
+.card h3 {
+  color: #55d98b;
+  margin-top: 0;
+  margin-bottom: 14px;
+  font-size: 22px;
+  line-height: 1.4;
+}
+
+.muted {
+  color: #aaa;
+  line-height: 1.6;
+  font-size: 18px;
+}
+
+/* FORMULIEREN */
+
+label {
+  display: block;
+  color: #ccc;
+  font-size: 18px;
+  margin: 19px 0 9px;
+}
+
+input, select {
+  width: 100%;
+  min-height: 60px;
+  padding: 15px;
+  background: #101411;
+  color: white;
+  border: 1px solid #465349;
+  border-radius: 10px;
+  font-size: 19px;
+  appearance: none;
+}
+
+input:focus, select:focus {
+  outline: 2px solid #32c875;
+  border-color: #32c875;
+}
+
+button {
+  background: #239d59;
+  color: white;
+  border: none;
+  padding: 16px 19px;
+  border-radius: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  margin-top: 14px;
+  min-height: 58px;
+}
+
+button:hover { background: #2cbd6d; }
+
+/* WEDSTRIJDEN EN SCROLLEN */
+
+#roundPage { min-height: 100%; }
+
+#roundMatchList {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  max-height: 65vh;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  padding: 0 5px 16px 0;
+}
+
+/* NIEUWE FILTERKNOPPEN */
+
+.round-filter-buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+
+.round-filter-buttons button {
+  min-width: 0;
+  min-height: 66px;
+  margin: 0;
+  padding: 13px 10px;
+  background: #27332b;
+  border: 1px solid #465349;
+  color: #ddd;
+  font-size: 17px;
+  line-height: 1.35;
+  border-radius: 11px;
+}
+
+.round-filter-buttons button.active {
+  background: #239d59;
+  border-color: #32c875;
+  color: white;
+}
+
+.round-filter-buttons button:hover {
+  background: #2cbd6d;
+}
+
+.match-card {
+  background: #1b271f;
+  border: 1px solid #3b4b40;
+  border-radius: 15px;
+  padding: 24px;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+}
+
+.match-top {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.match-name {
+  font-size: 23px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  flex: 1 1 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
+.match-schedule-inline {
+  position: relative;
+  left: -15px;
+  color: #b8c9bd;
+  font-size: 21px;
+  font-weight: bold;
+  white-space: nowrap;
+}
+.match-schedule {
+  margin-top: 15px;
+  font-size: 0.9em;
+  opacity: 0.85;
+}
+/* LANDENVLAGGEN */
+
+.match-player-names {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-width: 0;
+}
+
+.player-name-with-flag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.player-flag {
+  width: 26px;
+  height: 18px;
+  object-fit: cover;
+  vertical-align: middle;
+  border-radius: 2px;
+  flex-shrink: 0;
+}
+
+.match-status {
+  color: #55d98b;
+  font-size: 16px;
+  line-height: 1.5;
+  margin-top: 5px;
+}
+
+.match-prediction {
+  color: #a4f0bf;
+  font-size: 18px;
+  margin-top: 15px;
+  line-height: 1.6;
+  background: #173d28;
+  border-radius: 9px;
+  padding: 12px 14px;
+}
+
+.match-card button {
+  width: 100%;
+  margin-top: 17px;
+  min-height: 60px;
+  font-size: 18px;
+}
+
+.match-card .secondary-button {
+  background: #27332b;
+  border: 1px solid #465349;
+  color: #dce8df;
+  margin-top: 10px;
+}
+
+.match-card .secondary-button:hover { background: #34483a; }
+
+/* UITSLAGKLEUREN */
+
+.outcome-pending {
+  border-color: #68716b !important;
+  background: #252b27 !important;
+}
+
+.outcome-exact {
+  border-color: #35c875 !important;
+  background: #173d28 !important;
+}
+
+.outcome-winner {
+  border-color: #e6a23c !important;
+  background: #493719 !important;
+}
+
+.outcome-wrong {
+  border-color: #d65b5b !important;
+  background: #492020 !important;
+}
+
+.outcome-none {
+  border-color: #59615b !important;
+}
+
+.round-points-summary {
+  background: #173d28;
+  border: 1px solid #2c6843;
+  color: #a4f0bf;
+  border-radius: 11px;
+  padding: 17px 19px;
+  margin-bottom: 18px;
+  font-size: 19px;
+  line-height: 1.5;
+  font-weight: bold;
+}
+
+.match-points {
+  color: #a4f0bf;
+  font-size: 17px;
+  font-weight: bold;
+  margin-top: 12px;
+}
+
+.outcome-label {
+  display: inline-block;
+  padding: 7px 10px;
+  border-radius: 7px;
+  margin-top: 12px;
+  font-size: 15px;
+  font-weight: bold;
+}
+
+.outcome-label.exact {
+  color: #a4f0bf;
+  background: #176b3e;
+}
+
+.outcome-label.winner {
+  color: #ffe0a6;
+  background: #72501b;
+}
+
+.outcome-label.wrong {
+  color: #ffc1c1;
+  background: #722d2d;
+}
+
+.outcome-label.pending,
+.outcome-label.none {
+  color: #ddd;
+  background: #454d47;
+}
+
+/* FORMULIEREN NAAST ELKAAR */
+
+.forms {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+
+/* MELDINGEN */
+
+.message {
+  display: none;
+  padding: 15px;
+  margin-top: 15px;
+  border-radius: 9px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+  font-size: 17px;
+}
+
+.success {
+  display: block;
+  background: #173d28;
+  color: #a4f0bf;
+}
+
+.error {
+  display: block;
+  background: #492020;
+  color: #ffb5b5;
+}
+
+/* VOORSPELLEN */
+
+#predictionPage { padding-bottom: 0; }
+
+#predictionPage > .card {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 30px;
+}
+
+#predictionPage .section-title {
+  font-size: 34px;
+  margin-bottom: 30px;
+}
+
+#predictionMatchName {
+  font-size: 30px;
+  line-height: 1.5;
+  margin: 20px 0;
+}
+
+#predictionRoundInfo {
+  font-size: 22px;
+  margin-bottom: 30px;
+}
+
+#predictionPage .card > p {
+  font-size: 23px;
+  margin-top: 25px;
+  margin-bottom: 25px;
+}
+
+.score-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: minmax(90px, 1fr);
+  gap: 16px;
+  margin-top: 25px;
+  flex: 1 0 auto;
+}
+
+.score-option {
+  margin: 0;
+  width: 100%;
+  min-height: 110px;
+  height: 100%;
+  background: #202c23;
+  border: 2px solid #465349;
+  border-radius: 14px;
+  font-size: 34px;
+  padding: 15px;
+}
+
+.score-option.selected {
+  background: #176b3e;
+  border-color: #55d98b;
+}
+
+.score-option:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+#selectedScoreText {
+  font-size: 22px;
+  margin-top: 25px;
+  padding: 18px;
+}
+
+.save-prediction {
+  width: 100%;
+  margin-top: 28px;
+  font-size: 23px;
+  min-height: 78px;
+}
+
+/* KLASSEMENT */
+
+#leaderboardPage > .card { flex: 1 0 auto; }
+
+.leaderboard-row {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 20px 3px;
+  border-bottom: 1px solid #465349;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: 20px;
+}
+
+.leaderboard-rank {
+  color: #55d98b;
+  font-size: 23px;
+  font-weight: bold;
+}
+
+.leaderboard-points {
+  color: #55d98b;
+  font-weight: bold;
+  white-space: nowrap;
+  font-size: 18px;
+}
+
+.leaderboard-row:first-child .leaderboard-rank { color: #ffd166; }
+
+.leaderboard-name-button {
+  background: transparent;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  padding: 8px 4px;
+  margin: 0;
+  min-height: 44px;
+  text-align: left;
+  font-size: inherit;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.leaderboard-name-button:hover {
+  background: #263d2d;
+  color: #55d98b;
+}
+
+/* OVERZICHT RONDES VAN DEELNEMER */
+
+.player-round-card {
+  background: #1b271f;
+  border: 1px solid #3b4b40;
+  border-radius: 13px;
+  padding: 20px;
+  margin-bottom: 14px;
+}
+
+.player-round-button {
+  width: 100%;
+  margin: 0;
+  padding: 17px;
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: left;
+  background: #173d28;
+  border: 1px solid #2c6843;
+  color: white;
+}
+
+.player-round-button:hover:not(:disabled) { background: #205b37; }
+
+.player-round-button:disabled {
+  opacity: 1;
+  background: #252b27;
+  border-color: #454d47;
+  color: #aaa;
+  cursor: not-allowed;
+}
+
+.player-round-name {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+.player-round-status {
+  font-size: 15px;
+  line-height: 1.5;
+  text-align: right;
+  color: #a4f0bf;
+}
+
+.player-round-button:disabled .player-round-status { color: #c1a0a0; }
+
+.player-round-arrow {
+  font-size: 23px;
+  flex-shrink: 0;
+}
+
+/* VOORSPELLINGEN VAN ANDERE DEELNEMERS */
+
+.other-prediction-card {
+  background: #1b271f;
+  border: 1px solid #3b4b40;
+  border-radius: 14px;
+  padding: 21px;
+  margin-bottom: 15px;
+}
+
+.other-prediction-match {
+  font-size: 21px;
+  font-weight: bold;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.other-prediction-score {
+  color: #a4f0bf;
+  background: #173d28;
+  border-radius: 9px;
+  padding: 15px;
+  margin-top: 13px;
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.other-prediction-winner {
+  color: #ccc;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+.other-prediction-empty {
+  color: #bbb;
+  background: #282d29;
+  border: 1px solid #454d47;
+  border-radius: 9px;
+  padding: 15px;
+  margin-top: 13px;
+  font-size: 17px;
+}
+
+.other-prediction-result {
+  color: #55d98b;
+  font-size: 16px;
+  margin-top: 10px;
+}
+
+.detail-intro {
+  background: #173d28;
+  border: 1px solid #2c6843;
+  color: #a4f0bf;
+  padding: 17px;
+  border-radius: 11px;
+  margin-bottom: 18px;
+  font-size: 18px;
+  line-height: 1.6;
+}
+
+.detail-loading {
+  color: #aaa;
+  padding: 22px 5px;
+  font-size: 18px;
+}
+
+/* POULES */
+
+#myPoolsPage > .card { flex: 1 0 auto; }
+
+.pool-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  background: #18221b;
+  border: 1px solid #344239;
+  border-radius: 12px;
+  padding: 19px;
+  margin-top: 14px;
+  min-width: 0;
+}
+
+.pool-item.active-pool {
+  border: 2px solid #55d98b;
+  background: #173d28;
+}
+
+.pool-item-info { min-width: 0; flex: 1; }
+
+.pool-item-name {
+  font-weight: bold;
+  color: white;
+  overflow-wrap: anywhere;
+  font-size: 20px;
+}
+
+.pool-item-player {
+  color: #aaa;
+  font-size: 17px;
+  margin-top: 7px;
+}
+
+.pool-item button {
+  margin: 0;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding: 13px;
+  font-size: 15px;
+}
+
+.pool-active-label {
+  color: #55d98b;
+  font-size: 16px;
+  font-weight: bold;
+  margin-top: 8px;
+}
+
+.empty, .empty-pools {
+  color: #aaa;
+  padding: 20px 0;
+  line-height: 1.7;
+  font-size: 18px;
+}
+
+/* POULE TOEVOEGEN */
+
+#poulesPage { flex: 1 0 auto; }
+
+#poulesPage .forms {
+  flex: 1 0 auto;
+  grid-auto-rows: 1fr;
+}
+
+#poulesPage .forms > .card {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  margin-bottom: 18px;
+}
+
+#poulesPage .forms form {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+
+#poulesPage .forms form button {
+  margin-top: auto;
+  width: 100%;
+}
+
+/* HERSTELFORMULIER */
+
+#restoreCard { margin-bottom: 22px; }
+
+#restoreForm {
+  display: flex;
+  flex-direction: column;
+}
+
+#restoreButton { width: 100%; }
+
+/* GESLOTEN RONDE */
+
+.round-closed-notice {
+  background: #1b271f;
+  border: 1px solid #3b4b40;
+  color: #ffffff;
+  border-radius: 15px;
+  padding: 24px;
+  margin: 14px 0 18px;
+  line-height: 1.6;
+  font-size: 18px;
+}
+
+.round-closed-notice strong {
+  display: block;
+  margin-bottom: 7px;
+  font-size: 20px;
+}
+
+.match-closed-label {
+  display: inline-block;
+  color: #ffb5b5;
+  background: #492020;
+  border: 1px solid #754040;
+  padding: 9px 12px;
+  border-radius: 7px;
+  font-size: 16px;
+  margin-top: 13px;
+}
+
+/* FOOTER */
+
+footer {
+  text-align: center;
+  padding: 25px 15px;
+  padding-bottom: max(25px, env(safe-area-inset-bottom));
+  color: #777;
+  border-top: 1px solid #303b33;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.7;
+  flex-shrink: 0;
+}
+
+
+/* STATISTIEKEN */
+.statistics-chart {
+  width: 100%;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+.statistics-chart svg {
+  display: block;
+  width: 100%;
+  min-width: 520px;
+  height: auto;
+}
+.statistics-player-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 15px 3px;
+  border-bottom: 1px solid #465349;
+}
+.statistics-player-row button {
+  background: transparent;
+  color: white;
+  text-align: left;
+  padding: 8px 4px;
+  margin: 0;
+  min-height: 45px;
+}
+.statistics-player-row button:hover { color: #55d98b; background: #263d2d; }
+.statistics-player-points { color: #55d98b; font-weight: bold; white-space: nowrap; }
+.statistics-detail-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  margin: 15px 0;
+}
+.statistics-detail-item {
+  background: #18221b;
+  border: 1px solid #344239;
+  border-radius: 10px;
+  padding: 14px;
+}
+.statistics-compare-label {
+  display: block;
+  color: #dce8df;
+  font-weight: bold;
+  margin-bottom: 12px;
+}
+.statistics-compare-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.statistics-compare-side {
+  min-width: 0;
+  background: #202d24;
+  border-radius: 8px;
+  padding: 10px;
+}
+.statistics-compare-side.own {
+  border: 1px solid #477b58;
+}
+.statistics-compare-name {
+  display: block;
+  color: #b8c9bd;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.statistics-detail-value {
+  display: block;
+  color: #55d98b;
+  font-size: 23px;
+  font-weight: bold;
+  margin-top: 6px;
+  overflow-wrap: anywhere;
+}
+.statistics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-top: 12px;
+  color: #ddd;
+  font-size: 14px;
+}
+.statistics-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.statistics-legend i { width: 12px; height: 12px; display: inline-block; border-radius: 50%; }
+.draft-status {
+  color: #ffe0a6;
+  background: #493719;
+  border: 1px solid #72501b;
+  border-radius: 8px;
+  padding: 12px;
+  margin: 12px 0;
+  line-height: 1.5;
+}
+
+.hidden { display: none !important; }
+
+/* BREDE SCHERMEN */
+
+@media(min-width: 701px) {
+  main.content { padding: 0 22px 24px; }
+  .forms { grid-template-columns: 1fr 1fr; gap: 18px; }
+  .match-card { padding: 25px; }
+  .match-name { flex: 1 1 auto; }
+  .match-status { margin-top: 0; }
+  #poulesPage .forms > .card { min-height: 100%; }
+}
+
+/* GROTE MOBIELE WEERGAVE */
+
+@media(max-width: 700px) {
+  body { font-size: 22px; }
+
+  header {
+    padding: 20px 4%;
+    padding-top: max(20px, env(safe-area-inset-top));
+  }
+
+  .top { gap: 12px; }
+
+  .brand {
+    font-size: 32px;
+    gap: 13px;
+  }
+
+  .brand img {
+    width: 60px;
+    height: 60px;
+  }
+
+  .admin-link {
+    font-size: 17px;
+    padding: 12px 0 12px 8px;
+  }
+
+  .active-pool-bar {
+    font-size: 19px;
+    padding: 16px;
+  }
+
+  nav {
+    gap: 14px;
+    margin-top: 21px;
+    padding: 5px 0 14px;
+  }
+
+  nav button {
+    min-height: 80px;
+    padding: 21px 26px;
+    font-size: 23px;
+    border-radius: 15px;
+  }
+
+  main.content {
+    padding: 0 20px 25px;
+    margin-top: 36px;
+  }
+
+  .section-title {
+    font-size: 39px;
+    margin-bottom: 28px;
+    line-height: 1.3;
+  }
+
+  .card {
+    padding: 30px;
+    border-radius: 19px;
+    margin-bottom: 27px;
+  }
+
+  .card h3 {
+    font-size: 29px;
+    margin-bottom: 18px;
+  }
+
+  .muted {
+    font-size: 22px;
+    line-height: 1.7;
+  }
+
+  label {
+    font-size: 22px;
+    margin-top: 25px;
+    margin-bottom: 11px;
+  }
+
+  input, select {
+    min-height: 74px;
+    font-size: 23px;
+    padding: 19px;
+    border-radius: 13px;
+  }
+
+  button {
+    min-height: 74px;
+    font-size: 22px;
+    padding: 19px 23px;
+    border-radius: 13px;
+  }
+
+  .round-filter-buttons {
+    gap: 9px;
+    margin-bottom: 18px;
+  }
+
+  .round-filter-buttons button {
+    min-height: 76px;
+    padding: 12px 8px;
+    font-size: 18px;
+  }
+
+  #roundMatchList {
+    gap: 20px;
+    max-height: min(65vh, calc(100svh - 340px));
+    min-height: 250px;
+  }
+
+  .match-card {
+    padding: 30px;
+    border-radius: 20px;
+    flex: 0 0 auto;
+  }
+
+  .match-name {
+    font-size: 29px;
+    line-height: 1.5;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 7px;
+  }
+
+  .match-schedule-inline {
+    left: 0;
+    font-size: 19px;
+  }
+
+  .player-flag {
+    width: 29px;
+    height: 20px;
+  }
+
+  .match-status {
+    font-size: 20px;
+    margin-top: 8px;
+  }
+
+  .match-prediction {
+    font-size: 22px;
+    padding: 18px;
+    margin-top: 21px;
+    border-radius: 12px;
+  }
+
+  .match-card button {
+    min-height: 78px;
+    font-size: 21px;
+    margin-top: 24px;
+  }
+
+  #predictionPage > .card { padding: 32px 25px; }
+
+  #predictionPage .section-title {
+    font-size: 40px;
+    margin-bottom: 32px;
+  }
+
+  #predictionMatchName {
+    font-size: 33px;
+    margin: 25px 0;
+  }
+
+  #predictionRoundInfo {
+    font-size: 23px;
+    margin-bottom: 35px;
+  }
+
+  #predictionPage .card > p {
+    font-size: 24px;
+    margin-top: 30px;
+    margin-bottom: 30px;
+  }
+
+  .score-grid { gap: 17px; }
+
+  .score-option {
+    min-height: 115px;
+    font-size: 34px;
+  }
+
+  #selectedScoreText {
+    font-size: 23px;
+    padding: 20px;
+    margin-top: 30px;
+  }
+
+  .save-prediction {
+    min-height: 86px;
+    font-size: 23px;
+    margin-top: 32px;
+  }
+
+  .back-button {
+    min-height: 76px;
+    font-size: 21px;
+    margin-bottom: 22px;
+  }
+
+  .leaderboard-row {
+    grid-template-columns: 45px minmax(0, 1fr) auto;
+    gap: 13px;
+    padding: 25px 3px;
+    font-size: 23px;
+  }
+
+  .leaderboard-rank { font-size: 28px; }
+  .leaderboard-points { font-size: 20px; }
+  .player-round-card { padding: 17px; }
+
+  .player-round-button {
+    min-height: 76px;
+    padding: 17px;
+  }
+
+  .player-round-name { font-size: 21px; }
+  .player-round-status { font-size: 15px; }
+  .other-prediction-card { padding: 20px; }
+  .other-prediction-match { font-size: 23px; }
+
+  .other-prediction-score {
+    font-size: 24px;
+    padding: 17px;
+  }
+
+  .detail-intro {
+    font-size: 20px;
+    padding: 20px;
+  }
+
+  .pool-item {
+    padding: 24px;
+    gap: 16px;
+  }
+
+  .pool-item-name { font-size: 24px; }
+  .pool-item-player { font-size: 20px; }
+
+  .pool-item button {
+    font-size: 18px;
+    padding: 16px;
+  }
+
+  .pool-active-label { font-size: 18px; }
+
+  .empty, .empty-pools {
+    font-size: 21px;
+    padding: 22px 0;
+  }
+
+  .message {
+    font-size: 20px;
+    padding: 19px;
+  }
+
+  .round-closed-notice {
+    padding: 24px;
+    font-size: 21px;
+    border-radius: 14px;
+  }
+
+  .round-closed-notice strong { font-size: 24px; }
+
+  .match-closed-label {
+    font-size: 19px;
+    padding: 11px 14px;
+  }
+
+  #poulesPage .forms > .card { min-height: 0; }
+
+  footer {
+    font-size: 17px;
+    padding: 35px 20px;
+  }
+}
+
+/* EXTRA KLEINE TELEFOONS */
+
+@media(max-width: 390px) {
+  .brand { font-size: 25px; }
+  .brand img { width: 52px; height: 52px; }
+  .admin-link { font-size: 14px; }
+  main.content { padding: 0 14px 20px; }
+  .section-title { font-size: 34px; }
+  .match-card { padding: 23px; }
+  .match-name { font-size: 26px; }
+  .score-option { font-size: 25px; }
+
+  .round-filter-buttons button {
+    font-size: 16px;
+    padding: 10px 5px;
+  }
+
+  .pool-item {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .pool-item button {
+    width: 100%;
+    font-size: 19px;
+  }
+}
+
+@media(max-width: 340px) {
+  .brand { font-size: 21px; }
+  .brand img { width: 45px; height: 45px; }
+  .match-name { font-size: 23px; }
+  .score-option { font-size: 21px; }
+}
+</style>
 </head>
+
 <body>
-  <header>DARTSPOOL 2027 — Test</header>
-  <p style="padding: 16px;">Voeg deze pagina toe aan je beginscherm om de bovenbalk te checken.</p>
+
+<header>
+  <div class="top">
+    <div class="brand">
+      <img src="https://ucarecdn.com/02d42879-7e37-4da1-adcd-a2d5417df95f/-/format/auto/-/preview/3000x3000/-/quality/lighter/CJ%20-Website%20photos%20_25_.png" alt="World Darts Championship logo">
+      <div>DARTS<span>POOL</span> 2027</div>
+    </div>
+
+   <a class="admin-link" href="admin.html">
+  BEHEERDER
+</a>
+  </div>
+
+  <div class="active-pool-bar" id="activePoolBar"></div>
+
+  <nav id="navigation">
+    <button data-page="Ronde 1" class="active">Ronde 1</button>
+    <button data-page="Ronde 2">Ronde 2</button>
+    <button data-page="Ronde 3">Ronde 3</button>
+    <button data-page="Ronde 4">Ronde 4</button>
+    <button data-page="Kwartfinales">Kwartfinales</button>
+    <button data-page="Halve finales">Halve finales</button>
+    <button data-page="Finale">Finale</button>
+    <button data-page="klassement">Klassement</button>
+    <button data-page="statistieken">Statistieken</button>
+    <button data-page="mijnpoules">Mijn poules</button>
+    <button data-page="poules">Poule toevoegen</button>
+  </nav>
+</header>
+
+<main class="content">
+
+  <section id="roundPage">
+    <h2 class="section-title" id="roundTitle">Ronde 1</h2>
+
+    <div class="round-filter-buttons" id="roundFilterButtons">
+      <button type="button" data-round-filter="upcoming" class="active">
+        Nog te spelen wedstrijden
+      </button>
+      <button type="button" data-round-filter="played">
+        Gespeelde wedstrijden
+      </button>
+    </div>
+
+    <div id="roundMatchList">Wedstrijden laden...</div>
+  </section>
+
+  <section id="predictionPage" class="hidden">
+    <button class="back-button" id="backToRound">← TERUG NAAR DE WEDSTRIJDEN</button>
+    <div class="card">
+      <h2 class="section-title">Voorspel de wedstrijd</h2>
+      <h3 id="predictionMatchName"></h3>
+      <p class="muted" id="predictionRoundInfo"></p>
+      <p><strong>Kies de verwachte uitslag:</strong></p>
+      <div class="score-grid" id="scoreOptions"></div>
+      <div id="selectedScoreText" class="match-prediction"></div>
+      <div class="draft-status">Je voorspellingen worden eerst tijdelijk bewaard. Je kunt alles samen opslaan met de knop hieronder.</div>
+      <button class="save-prediction" id="savePredictionButton" disabled>ALLES OPSLAAN</button>
+      <div id="predictionMessage" class="message"></div>
+    </div>
+  </section>
+
+  <section id="leaderboardPage" class="hidden">
+    <h2 class="section-title">Klassement</h2>
+    <div class="card">
+      <h3>De stand in jouw poule</h3>
+      <p class="muted">De punten worden automatisch bijgewerkt na uitslagen.</p>
+      <p class="muted">Klik op een naam om de voorspellingen van die deelnemer te bekijken zodra een ronde gesloten is.</p>
+      <div id="leaderboardList">Klassement laden...</div>
+    </div>
+  </section>
+
+  <section id="playerRoundsPage" class="hidden">
+    <button class="back-button" id="backToLeaderboardFromRounds">← TERUG NAAR HET KLASSEMENT</button>
+    <h2 class="section-title" id="playerRoundsTitle">Voorspellingen van deelnemer</h2>
+    <div class="card">
+      <h3>Overzicht van alle rondes</h3>
+      <p class="muted">Gesloten rondes kun je bekijken. Voorspellingen van open rondes blijven verborgen.</p>
+      <div id="playerRoundsList" class="detail-loading">Rondes laden...</div>
+    </div>
+  </section>
+
+  <section id="playerPredictionsPage" class="hidden">
+    <button class="back-button" id="backToPlayerRounds">← TERUG NAAR HET RONDEOVERZICHT</button>
+    <h2 class="section-title" id="playerPredictionsTitle">Voorspellingen</h2>
+    <div class="card">
+      <div id="playerPredictionsIntro" class="detail-intro"></div>
+      <div id="playerPredictionsList" class="detail-loading">Voorspellingen laden...</div>
+    </div>
+  </section>
+
+  <section id="matchPredictionsPage" class="hidden">
+    <button class="back-button" id="backToRoundFromMatch">← TERUG NAAR DE WEDSTRIJDEN</button>
+    <h2 class="section-title" id="matchPredictionsTitle">Voorspellingen</h2>
+    <div class="card">
+      <div id="matchPredictionsIntro" class="detail-intro"></div>
+      <div id="matchPredictionsList" class="detail-loading">Voorspellingen laden...</div>
+    </div>
+  </section>
+
+
+  <section id="statisticsPage" class="hidden">
+    <h2 class="section-title">Statistieken</h2>
+    <div class="card">
+      <h3>Puntenontwikkeling per dag</h3>
+      <p class="muted">De lijnen tonen het totale aantal punten aan het einde van iedere speeldag. Iedere deelnemer heeft een eigen lijn.</p>
+      <div id="statisticsChart" class="statistics-chart">Statistieken laden...</div>
+    </div>
+    <div class="card">
+      <h3>Deelnemers</h3>
+      <p class="muted">Klik op een deelnemer om diens persoonlijke statistieken te bekijken.</p>
+      <div id="statisticsPlayersList"></div>
+    </div>
+    <div id="selectedStatisticsCard" class="card hidden">
+      <h3 id="selectedStatisticsTitle">Persoonlijke statistieken</h3>
+      <div id="selectedStatisticsDetails"></div>
+      <button type="button" class="secondary-button" id="showAllStatisticsButton">ALLE DEELNEMERS TONEN</button>
+    </div>
+  </section>
+
+  <section id="myPoolsPage" class="hidden">
+    <h2 class="section-title">Mijn poules</h2>
+    <div class="card">
+      <h3>Jouw poules</h3>
+      <p class="muted">Kies hieronder in welke poule je wilt spelen. Iedere poule heeft een eigen voorspelling en klassement.</p>
+      <div id="myPoolsList"></div>
+      <button id="addPoolButton" style="width:100%">+ DEELNEMEN AAN EEN ANDERE POULE</button>
+    </div>
+  </section>
+
+  <section id="poulesPage" class="hidden">
+    <h2 class="section-title">Poules</h2>
+
+    <div class="card" id="restoreCard">
+      <h3>Bestaande deelname herstellen</h3>
+      <p class="muted">Ben je je deelname kwijtgeraakt? Vul je oorspronkelijke spelersnaam en de toegangscode van je poule in om je bestaande gegevens terug te halen.</p>
+      <form id="restoreForm">
+        <label for="restoreName">Jouw oorspronkelijke spelersnaam</label>
+        <input id="restoreName" required autocomplete="name" placeholder="Vul je spelersnaam in">
+        <label for="restoreCode">Toegangscode van je poule</label>
+        <input id="restoreCode" required autocomplete="off" placeholder="Vul de toegangscode in">
+        <button id="restoreButton" type="submit">BESTAANDE DEELNAME HERSTELLEN</button>
+      </form>
+      <div id="restoreMessage" class="message"></div>
+    </div>
+
+    <div class="forms">
+      <div class="card">
+        <h3>Nieuwe poule aanmaken</h3>
+        <p class="muted">Maak je eigen poule aan en doe automatisch mee.</p>
+        <form id="createForm">
+          <label>Naam van de poule</label>
+          <input id="poolName" required placeholder="Bijvoorbeeld: Vriendenpoule">
+          <label>Jouw spelersnaam</label>
+          <input id="creatorName" required placeholder="Jouw naam">
+          <label>Toegangscode voor vrienden</label>
+          <input id="poolCode" required placeholder="Kies een toegangscode">
+          <label>Beheerderscode</label>
+          <input id="adminCode" type="password" required placeholder="Beheerderscode">
+          <button id="createButton" type="submit">POULE AANMAKEN</button>
+        </form>
+        <div id="createMessage" class="message"></div>
+      </div>
+
+      <div class="card">
+        <h3>Deelnemen aan een poule</h3>
+        <p class="muted">Heb je een toegangscode ontvangen? Doe dan mee!</p>
+        <form id="joinForm">
+          <label>Jouw spelersnaam</label>
+          <input id="joinName" required placeholder="Vul je naam in">
+          <label>Toegangscode</label>
+          <input id="joinCode" required placeholder="Vul de toegangscode in">
+          <button id="joinButton" type="submit">DEELNEMEN</button>
+        </form>
+        <div id="joinMessage" class="message"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>DartsPool 2027 · Gemaakt voor dartsliefhebbers</footer>
+
+<script>
+  const API_URL = 'https://script.google.com/macros/s/AKfycbznaLxb5A-0WFKjONQ9Y7nlF6TBOz0VDHTP6_5Ei3nglwKWiGio1ecn6be7bNW4VXCu/exec';
+
+// Brug zodat alle bestaande google.script.run-aanroepen automatisch via fetch() werken
+function makeScriptRunner(onSuccess, onFailure) {
+  return new Proxy({}, {
+    get(_, prop) {
+      if (prop === 'withSuccessHandler') {
+        return fn => makeScriptRunner(fn, onFailure);
+      }
+      if (prop === 'withFailureHandler') {
+        return fn => makeScriptRunner(onSuccess, fn);
+      }
+      return (...args) => {
+        if (prop === 'getWebAppUrl') {
+          const cleanUrl = window.location.href.split('?')[0];
+          if (onSuccess) onSuccess(cleanUrl);
+          return;
+        }
+        fetch(API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: prop, args: args })
+        })
+          .then(res => res.json())
+          .then(json => {
+            if (!json.ok) throw new Error(json.error || 'Serverfout');
+            if (onSuccess) onSuccess(json.data);
+          })
+          .catch(err => {
+            if (onFailure) onFailure(err);
+            else console.error('API-fout bij ' + prop + ':', err);
+          });
+      };
+    }
+  });
+}
+
+window.google = {
+  script: {
+    run: makeScriptRunner(null, null)
+  }
+};
+const ROUND_NAMES = [
+  'Ronde 1',
+  'Ronde 2',
+  'Ronde 3',
+  'Ronde 4',
+  'Kwartfinales',
+  'Halve finales',
+  'Finale'
+];
+
+const SETS_TO_WIN = {
+  'Ronde 1': 3,
+  'Ronde 2': 3,
+  'Ronde 3': 4,
+  'Ronde 4': 4,
+  'Kwartfinales': 5,
+  'Halve finales': 6,
+  'Finale': 7
+};
+
+let currentPage = 'Ronde 1';
+let currentMatch = null;
+let selectedScore = null;
+let matchesCache = [];
+let playerMatchesCache = [];
+let roundPointsCache = {};
+let currentRoundFilter = 'upcoming';
+
+let selectedLeaderboardPlayer = null;
+let selectedPlayerRound = null;
+let selectedMatchForPredictions = null;
+let draftPredictions = {};
+let statisticsDataCache = null;
+let selectedStatsPlayerId = null;
+
+const INITIAL_URL_TOKEN = new URLSearchParams(window.location.search).get('token') || '';
+let IN_MEMORY_SESSION = null;
+
+
+// LANDENVLAGGEN BIJ DARTERS
+
+function appendPlayerWithFlag(container, playerName, countryCode, countryName) {
+  const wrapper = document.createElement('span');
+  wrapper.className = 'player-name-with-flag';
+
+  if (countryCode) {
+    const flag = document.createElement('img');
+    flag.className = 'player-flag';
+    flag.src =
+      'https://flagcdn.com/24x18/' +
+      encodeURIComponent(String(countryCode).toLowerCase()) +
+      '.png';
+    flag.alt = '';
+    flag.title = countryName || playerName || '';
+    flag.loading = 'lazy';
+
+    flag.onerror = function() {
+      flag.style.display = 'none';
+    };
+
+    wrapper.appendChild(flag);
+  }
+
+  const text = document.createElement('span');
+  text.textContent = playerName || '';
+  wrapper.appendChild(text);
+
+  container.appendChild(wrapper);
+}
+
+function setMatchNameWithFlags(element, match) {
+  element.innerHTML = '';
+
+  const names = document.createElement('span');
+  names.className = 'match-player-names';
+
+  appendPlayerWithFlag(
+    names,
+    match.player1,
+    match.player1CountryCode,
+    match.player1Country
+  );
+
+  const separator = document.createElement('span');
+  separator.textContent = ' – ';
+  names.appendChild(separator);
+
+  appendPlayerWithFlag(
+    names,
+    match.player2,
+    match.player2CountryCode,
+    match.player2Country
+  );
+
+  element.appendChild(names);
+}
+
+
+// MEERDERE POULES EN SESSIES
+
+function getSessions() {
+  try {
+    const saved = localStorage.getItem('dartspoolSessions');
+
+    if (saved) {
+      const sessions = JSON.parse(saved);
+
+      if (Array.isArray(sessions) && sessions.length > 0) {
+        return sessions;
+      }
+    }
+
+    const oldSession = localStorage.getItem('dartspoolSession');
+
+    if (oldSession) {
+      const parsed = JSON.parse(oldSession);
+
+      if (parsed && parsed.playerId && parsed.poolId) {
+        parsed.poolName = parsed.poolName || 'Mijn poule';
+
+        localStorage.setItem('dartspoolSessions', JSON.stringify([parsed]));
+        localStorage.setItem('dartspoolActivePool', String(parsed.poolId));
+
+        return [parsed];
+      }
+    }
+
+    const oldTemporarySession = sessionStorage.getItem('dartspoolSession');
+
+    if (oldTemporarySession) {
+      const parsed = JSON.parse(oldTemporarySession);
+
+      if (parsed && parsed.playerId && parsed.poolId) {
+        parsed.poolName = parsed.poolName || 'Mijn poule';
+
+        localStorage.setItem('dartspoolSessions', JSON.stringify([parsed]));
+        localStorage.setItem('dartspoolActivePool', String(parsed.poolId));
+
+        return [parsed];
+      }
+    }
+
+  } catch (error) {
+    console.error('Fout bij ophalen poules:', error);
+  }
+
+  return [];
+}
+
+function saveAllSessions(sessions) {
+  try {
+    localStorage.setItem('dartspoolSessions', JSON.stringify(sessions));
+  } catch (error) {
+    console.error('Fout bij opslaan poules:', error);
+  }
+}
+
+function saveSession(result, poolName) {
+  IN_MEMORY_SESSION = {
+    ...(IN_MEMORY_SESSION || {}),
+    ...result,
+    poolName: result.poolName || poolName || 'Mijn poule'
+  };
+
+  const sessions = getSessions();
+
+  const existingSession = sessions.find(session =>
+    String(session.poolId) === String(result.poolId)
+  );
+
+  const newSession = {
+    ...(existingSession || {}),
+    ...result,
+    sessionToken:
+      result.sessionToken ||
+      (existingSession && existingSession.sessionToken) ||
+      null,
+    poolName:
+      result.poolName ||
+      poolName ||
+      (existingSession && existingSession.poolName) ||
+      'Mijn poule'
+  };
+
+  const index = sessions.findIndex(session =>
+    String(session.poolId) === String(newSession.poolId)
+  );
+
+  if (index >= 0) {
+    sessions[index] = newSession;
+  } else {
+    sessions.push(newSession);
+  }
+
+  saveAllSessions(sessions);
+
+  try {
+    localStorage.setItem('dartspoolActivePool', String(newSession.poolId));
+  } catch (error) {
+    console.error('Fout bij opslaan actieve poule:', error);
+  }
+
+  playerMatchesCache = [];
+  updateActivePoolBar();
+}
+
+function getSession() {
+  if (IN_MEMORY_SESSION && IN_MEMORY_SESSION.playerId) {
+    return IN_MEMORY_SESSION;
+  }
+
+  const sessions = getSessions();
+  if (sessions.length === 0) return null;
+
+  let activePoolId = null;
+  try {
+    activePoolId = localStorage.getItem('dartspoolActivePool');
+  } catch (e) {}
+
+  let session = sessions.find(item =>
+    String(item.poolId) === String(activePoolId)
+  );
+
+  if (!session) {
+    session = sessions[0];
+
+    try {
+      localStorage.setItem('dartspoolActivePool', String(session.poolId));
+    } catch (e) {}
+  }
+
+  return session;
+}
+
+function setActiveSession(poolId) {
+  draftPredictions = {};
+  const sessions = getSessions();
+
+  const session = sessions.find(item =>
+    String(item.poolId) === String(poolId)
+  );
+
+  if (!session) return;
+
+  IN_MEMORY_SESSION = session;
+  loadDraftPredictions();
+
+  try {
+    localStorage.setItem('dartspoolActivePool', String(poolId));
+  } catch (e) {}
+
+  playerMatchesCache = [];
+  currentMatch = null;
+  selectedScore = null;
+
+  updateActivePoolBar();
+
+  loadPlayerMatches(function() {
+    renderRound(currentPage);
+  });
+
+  if (currentPage === 'klassement') loadLeaderboard();
+
+  renderMyPools();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateActivePoolBar() {
+  const bar = document.getElementById('activePoolBar');
+  const session = getSession();
+
+  if (!session) {
+    bar.classList.remove('visible');
+    bar.textContent = '';
+    return;
+  }
+
+  bar.textContent =
+    'Actieve poule: ' + (session.poolName || 'Mijn poule') +
+    ' · Speler: ' + session.playerName;
+
+  bar.classList.add('visible');
+}
+
+
+// PAGINA WISSELEN
+
+function hideAllPages() {
+  const pages = [
+    'roundPage',
+    'predictionPage',
+    'leaderboardPage',
+    'playerRoundsPage',
+    'playerPredictionsPage',
+    'matchPredictionsPage',
+    'statisticsPage',
+    'poulesPage',
+    'myPoolsPage'
+  ];
+
+  pages.forEach(id => {
+    document.getElementById(id).classList.add('hidden');
+  });
+}
+
+function setNavigationActive(page) {
+  let activePage = page;
+
+  if (
+    page === 'playerRounds' ||
+    page === 'playerPredictions' ||
+    page === 'prediction' ||
+    page === 'matchPredictions'
+  ) {
+    activePage = 'klassement';
+  }
+
+  document.querySelectorAll('#navigation button').forEach(button => {
+    button.classList.toggle(
+      'active',
+      button.dataset.page === activePage
+    );
+  });
+}
+
+function showPage(page) {
+  currentPage = page;
+
+  hideAllPages();
+  setNavigationActive(page);
+
+  if (ROUND_NAMES.includes(page)) {
+    document.getElementById('roundPage').classList.remove('hidden');
+    document.getElementById('roundTitle').textContent = page;
+    loadMatches();
+    loadPlayerMatches();
+  }
+
+  if (page === 'klassement') {
+    document.getElementById('leaderboardPage').classList.remove('hidden');
+    loadLeaderboard();
+  }
+
+  if (page === 'statistieken') {
+    document.getElementById('statisticsPage').classList.remove('hidden');
+    loadStatistics();
+  }
+
+  if (page === 'poules') {
+    document.getElementById('poulesPage').classList.remove('hidden');
+  }
+
+  if (page === 'mijnpoules') {
+    document.getElementById('myPoolsPage').classList.remove('hidden');
+    renderMyPools();
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('#navigation button').forEach(button => {
+  button.addEventListener('click', () => showPage(button.dataset.page));
+});
+
+document.getElementById('addPoolButton').addEventListener('click', function() {
+  showPage('poules');
+});
+
+
+// FILTERKNOPPEN WEDSTRIJDEN
+
+document.querySelectorAll('#roundFilterButtons button').forEach(button => {
+  button.addEventListener('click', function() {
+    currentRoundFilter = button.dataset.roundFilter;
+
+    document.querySelectorAll('#roundFilterButtons button').forEach(item => {
+      item.classList.toggle(
+        'active',
+        item.dataset.roundFilter === currentRoundFilter
+      );
+    });
+
+    renderRound(currentPage);
+  });
+});
+
+
+// MIJN POULES TONEN
+
+function renderMyPools() {
+  const container = document.getElementById('myPoolsList');
+  let sessions = getSessions();
+  const activeSession = getSession();
+
+  if (sessions.length === 0 && activeSession && activeSession.playerId) {
+    sessions = [activeSession];
+  }
+
+  container.innerHTML = '';
+
+  if (sessions.length === 0) {
+    container.innerHTML =
+      '<div class="empty-pools">' +
+      'Je bent nog niet aangemeld bij een poule.<br>' +
+      'Maak een nieuwe poule aan of doe mee met een bestaande poule.' +
+      '</div>';
+    return;
+  }
+
+  sessions.forEach(session => {
+    const isActive = activeSession &&
+      String(session.poolId) === String(activeSession.poolId);
+
+    const item = document.createElement('div');
+    item.className = 'pool-item' + (isActive ? ' active-pool' : '');
+
+    const info = document.createElement('div');
+    info.className = 'pool-item-info';
+
+    const name = document.createElement('div');
+    name.className = 'pool-item-name';
+    name.textContent = session.poolName || 'Mijn poule';
+
+    const player = document.createElement('div');
+    player.className = 'pool-item-player';
+    player.textContent = 'Speler: ' + (session.playerName || '');
+
+    info.appendChild(name);
+    info.appendChild(player);
+
+    if (isActive) {
+      const activeLabel = document.createElement('div');
+      activeLabel.className = 'pool-active-label';
+      activeLabel.textContent = 'ACTIEVE POULE';
+      info.appendChild(activeLabel);
+    }
+
+    const button = document.createElement('button');
+
+    if (isActive) {
+      button.textContent = 'GESELECTEERD';
+      button.disabled = true;
+    } else {
+      button.textContent = 'OPENEN';
+      button.addEventListener('click', function() {
+        setActiveSession(session.poolId);
+      });
+    }
+
+    item.appendChild(info);
+    item.appendChild(button);
+
+   if (isActive) {
+      const tokenToCopy =
+        session.sessionToken ||
+        (activeSession && activeSession.sessionToken) ||
+        '';
+
+      const linkButton = document.createElement('button');
+      linkButton.type = 'button';
+      linkButton.className = 'secondary-button';
+      linkButton.textContent = 'KOPIEER MIJN INLOGLINK';
+
+      linkButton.addEventListener('click', function() {
+        if (!tokenToCopy) {
+          alert('Geen sessiesleutel gevonden. Herstel eerst je deelname.');
+          return;
+        }
+
+        function copyUrl(personalUrl) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(personalUrl).then(function() {
+              linkButton.textContent = 'LINK GEKOPIEERD!';
+              setTimeout(() => {
+                linkButton.textContent = 'KOPIEER MIJN INLOGLINK';
+              }, 2500);
+            }).catch(function() {
+              prompt('Kopieer en bewaar deze persoonlijke link:', personalUrl);
+            });
+          } else {
+            prompt('Kopieer en bewaar deze persoonlijke link:', personalUrl);
+          }
+        }
+
+        google.script.run
+          .withSuccessHandler(function(baseUrl) {
+            const cleanBase = baseUrl || window.location.href.split('?')[0];
+            copyUrl(cleanBase + '?token=' + encodeURIComponent(tokenToCopy));
+          })
+          .withFailureHandler(function() {
+            const fallbackBase = window.location.href.split('?')[0];
+            copyUrl(fallbackBase + '?token=' + encodeURIComponent(tokenToCopy));
+          })
+          .getWebAppUrl();
+      });
+
+      item.appendChild(linkButton);
+    }
+    container.appendChild(item);
+  });
+}
+
+
+// WEDSTRIJDEN LADEN
+
+function loadMatches() {
+  google.script.run
+    .withSuccessHandler(function(matches) {
+      matchesCache = matches || [];
+
+      if (ROUND_NAMES.includes(currentPage)) renderRound(currentPage);
+    })
+    .withFailureHandler(function(error) {
+      document.getElementById('roundMatchList').textContent =
+        error.message || 'De wedstrijden konden niet worden geladen.';
+    })
+    .getMatches();
+}
+
+
+// EIGEN VOORSPELLINGEN LADEN
+
+function loadPlayerMatches(callback) {
+  const session = getSession();
+
+  if (!session || !session.playerId) {
+    playerMatchesCache = [];
+    roundPointsCache = {};
+
+    if (callback) callback();
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      playerMatchesCache = result && result.matches
+        ? result.matches
+        : [];
+
+      roundPointsCache = result && result.roundPoints
+        ? result.roundPoints
+        : {};
+
+      if (callback) callback();
+
+      if (ROUND_NAMES.includes(currentPage)) {
+        renderRound(currentPage);
+      }
+    })
+    .withFailureHandler(function(error) {
+      console.error(error);
+
+      playerMatchesCache = [];
+      roundPointsCache = {};
+
+      if (callback) callback();
+    })
+    .getPlayerMatches(session.playerId);
+}
+
+
+
+// TIJDELIJKE VOORSPELLINGEN (NOG NIET NAAR DE SERVER OPGESLAGEN)
+
+function getDraftStorageKey() {
+  const session = getSession();
+  return session && session.playerId
+    ? 'dartspoolDrafts_' + session.playerId
+    : '';
+}
+
+function loadDraftPredictions() {
+  const key = getDraftStorageKey();
+  if (!key) {
+    draftPredictions = {};
+    return;
+  }
+  try {
+    draftPredictions = JSON.parse(localStorage.getItem(key) || '{}') || {};
+  } catch (e) {
+    draftPredictions = {};
+  }
+}
+
+function persistDraftPredictions() {
+  const key = getDraftStorageKey();
+  if (!key) return;
+  try {
+    localStorage.setItem(key, JSON.stringify(draftPredictions));
+  } catch (e) {
+    console.warn('Tijdelijke voorspellingen konden niet lokaal worden bewaard.', e);
+  }
+}
+
+function getDraftPrediction(matchId) {
+  return draftPredictions[String(matchId)] || null;
+}
+
+function updateDraftPrediction(matchId, score) {
+  draftPredictions[String(matchId)] = {
+    matchId: String(matchId),
+    sets1: Number(score.sets1),
+    sets2: Number(score.sets2)
+  };
+  persistDraftPredictions();
+}
+
+function clearDraftPredictions() {
+  draftPredictions = {};
+  persistDraftPredictions();
+}
+
+function handleDraftScoreSelected(option) {
+  if (!currentMatch) return;
+
+  selectedScore = option;
+  updateDraftPrediction(currentMatch.id, option);
+
+  const button = document.getElementById('savePredictionButton');
+  const count = Object.keys(draftPredictions).length;
+  button.textContent = 'ALLES OPSLAAN (' + count + ')';
+  button.disabled = false;
+
+  const message = document.getElementById('predictionMessage');
+  message.className = 'message';
+  message.textContent = '';
+
+  const sameRound = matchesCache
+    .filter(match =>
+      (match.round || 'Ronde 1') === (currentMatch.round || 'Ronde 1') &&
+      match.status !== 'Gespeeld' &&
+      match.roundOpen !== false
+    )
+    .sort((a, b) => {
+      const da = String(a.matchDate || '9999-99-99');
+      const db = String(b.matchDate || '9999-99-99');
+      const ta = String(a.matchTime || '99:99');
+      const tb = String(b.matchTime || '99:99');
+      return da.localeCompare(db) || ta.localeCompare(tb);
+    });
+
+  const currentIndex = sameRound.findIndex(match =>
+    String(match.id) === String(currentMatch.id)
+  );
+  const nextMatch = currentIndex >= 0 ? sameRound
+    .slice(currentIndex + 1)
+    .find(match =>
+      !getDraftPrediction(match.id) &&
+      !hasPrediction(getMyPrediction(match.id))
+    ) : null;
+
+  if (nextMatch) {
+    openPrediction(nextMatch.id);
+  } else {
+    message.textContent =
+      'Alle volgende wedstrijden zijn ingevuld of er zijn geen wedstrijden meer. Je kunt nu alle ingevulde voorspellingen opslaan.';
+    message.className = 'message success';
+    document.getElementById('selectedScoreText').textContent =
+      'Gekozen uitslag: ' + option.sets1 + ' – ' + option.sets2 +
+      ' · Tijdelijk bewaard';
+    renderScoreOptions(currentMatch, SETS_TO_WIN[currentMatch.round || 'Ronde 1'], false);
+  }
+}
+
+
+// VOORSPELLING VINDEN
+
+function getMyPrediction(matchId) {
+  return playerMatchesCache.find(match =>
+    String(match.id) === String(matchId)
+  );
+}
+
+function hasPrediction(prediction) {
+  return !!prediction &&
+    prediction.predictedSets1 !== undefined &&
+    prediction.predictedSets1 !== null &&
+    prediction.predictedSets1 !== '';
+}
+
+function getOutcomeClass(outcome, played, hasSavedPrediction) {
+  if (!played) return 'outcome-pending';
+  if (!hasSavedPrediction) return 'outcome-none';
+
+  if (outcome === 'exact') return 'outcome-exact';
+  if (outcome === 'winner') return 'outcome-winner';
+  if (outcome === 'wrong') return 'outcome-wrong';
+
+  return 'outcome-none';
+}
+
+function getOutcomeLabel(outcome, played, hasSavedPrediction) {
+  if (!played) return 'Nog niet gespeeld';
+  if (!hasSavedPrediction) return 'Geen voorspelling';
+
+  if (outcome === 'exact') return 'Exacte uitslag goed';
+  if (outcome === 'winner') return 'Winnaar goed';
+  if (outcome === 'wrong') return 'Winnaar fout';
+
+  return 'Geen resultaat';
+}
+
+function createOutcomeLabel(outcome, played, hasSavedPrediction) {
+  const label = document.createElement('div');
+  label.className = 'outcome-label ' +
+    (played ? (hasSavedPrediction ? outcome : 'none') : 'pending');
+  label.textContent = getOutcomeLabel(outcome, played, hasSavedPrediction);
+  return label;
+}
+
+function getRoundPoints(round) {
+  if (roundPointsCache && Object.prototype.hasOwnProperty.call(roundPointsCache, round)) {
+    return Number(roundPointsCache[round] || 0);
+  }
+
+  const roundMatches = playerMatchesCache.filter(match =>
+    (match.round || 'Ronde 1') === round
+  );
+
+  if (!roundMatches.length) return 0;
+
+  return roundMatches.reduce((total, match) => {
+    return total + Number(match.points || 0);
+  }, 0);
+}
+
+
+// RONDE TONEN
+
+function renderRound(round) {
+  if (!ROUND_NAMES.includes(round)) return;
+
+  const list = document.getElementById('roundMatchList');
+  list.innerHTML = '';
+
+  // Eerst alle wedstrijden van de ronde ophalen.
+  const allRoundMatches = matchesCache.filter(match =>
+    (match.round || 'Ronde 1') === round
+  );
+
+  if (allRoundMatches.length === 0) {
+    list.innerHTML =
+      '<div class="card empty">Er zijn nog geen wedstrijden toegevoegd aan deze ronde.</div>';
+    return;
+  }
+
+  const session = getSession();
+
+  // Ronde-status blijft gebaseerd op ALLE wedstrijden.
+  const roundIsOpen = allRoundMatches.every(match =>
+    match.roundOpen !== false
+  );
+
+  if (!roundIsOpen) {
+    const notice = document.createElement('div');
+    notice.className = 'round-closed-notice';
+
+    const heading = document.createElement('strong');
+    heading.textContent = 'Deze ronde is gesloten';
+
+    const explanation = document.createElement('div');
+    explanation.textContent =
+      'Je kunt geen voorspellingen meer aanpassen. Je opgeslagen voorspellingen blijven zichtbaar.';
+
+    notice.appendChild(heading);
+    notice.appendChild(explanation);
+    list.appendChild(notice);
+  }
+
+  // Puntentotaal blijft gebaseerd op de volledige ronde.
+  if (session && session.playerId) {
+    const summary = document.createElement('div');
+    summary.className = 'round-points-summary';
+    summary.textContent =
+      'Jouw totaal in ' + round + ': ' + getRoundPoints(round) + ' punten';
+    list.appendChild(summary);
+  }
+
+  // Daarna pas filteren op gespeelde of nog te spelen wedstrijden.
+  const matches = allRoundMatches.filter(match => {
+    if (currentRoundFilter === 'played') {
+      return match.status === 'Gespeeld';
+    }
+
+    return match.status !== 'Gespeeld';
+  });
+
+  if (matches.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+
+    empty.textContent = currentRoundFilter === 'played'
+      ? 'Er zijn nog geen gespeelde wedstrijden in deze ronde.'
+      : 'Er zijn geen wedstrijden meer te spelen in deze ronde.';
+
+    list.appendChild(empty);
+    return;
+  }
+
+  // Sorteer op datum en tijd, met wedstrijden zonder datum achteraan.
+ matches.sort((a, b) => {
+  const dateA = String(a.matchDate || '9999-99-99');
+  const dateB = String(b.matchDate || '9999-99-99');
+
+  const timeA = String(a.matchTime || '99:99');
+  const timeB = String(b.matchTime || '99:99');
+
+  const comparison =
+    dateA.localeCompare(dateB) ||
+    timeA.localeCompare(timeB);
+
+  return currentRoundFilter === 'played'
+    ? -comparison
+    : comparison;
+});
+
+  matches.forEach(match => {
+    const card = document.createElement('div');
+    card.className = 'match-card';
+
+    const prediction = getMyPrediction(match.id);
+    const draft = getDraftPrediction(match.id);
+    const hasSavedPrediction = hasPrediction(prediction);
+    const hasDraftPrediction = !!draft;
+    const displayedPrediction = hasDraftPrediction ? {
+      predictedSets1: draft.sets1,
+      predictedSets2: draft.sets2
+    } : prediction;
+    const played = match.status === 'Gespeeld';
+
+    if (session && session.playerId) {
+      card.classList.add(
+        getOutcomeClass(
+          prediction ? prediction.outcome : 'none',
+          played,
+          hasSavedPrediction
+        )
+      );
+    }
+
+    const top = document.createElement('div');
+    top.className = 'match-top';
+
+    const name = document.createElement('div');
+    name.className = 'match-name';
+    setMatchNameWithFlags(name, match);
+
+    const status = document.createElement('div');
+    status.className = 'match-status';
+
+    if (played) {
+      status.textContent =
+        'Gespeeld: ' + match.sets1 + ' – ' + match.sets2;
+    } else {
+      status.textContent = 'Nog niet gespeeld';
+    }
+
+    top.appendChild(name);
+    top.appendChild(status);
+    card.appendChild(top);
+
+    if (match.matchDate || match.matchTime) {
+      const schedule = document.createElement('div');
+      schedule.className = 'match-schedule';
+
+      const parts = String(match.matchDate || '').split('-');
+      const date = parts.length === 3
+        ? parts[2] + '-' + parts[1] + '-' + parts[0]
+        : match.matchDate;
+
+      schedule.textContent =
+        (date ? '📅 ' + date : '') +
+        (match.matchTime ? '   🕒 ' + match.matchTime : '');
+
+      card.appendChild(schedule);
+    }
+
+    if (hasSavedPrediction || hasDraftPrediction) {
+      const predictionText = document.createElement('div');
+      predictionText.className = 'match-prediction';
+      predictionText.textContent =
+        (hasDraftPrediction ? 'TIJDELIJKE VOORSPELLING: ' : 'JOUW VOORSPELLING: ') +
+        displayedPrediction.predictedSets1 + ' – ' +
+        displayedPrediction.predictedSets2;
+      card.appendChild(predictionText);
+
+      if (played) {
+        card.appendChild(createOutcomeLabel(
+          prediction.outcome,
+          true,
+          true
+        ));
+
+        const points = document.createElement('div');
+        points.className = 'match-points';
+        points.textContent = '+' + Number(prediction.points || 0) + ' punten';
+        card.appendChild(points);
+      }
+    } else if (played && session && session.playerId) {
+      card.appendChild(createOutcomeLabel('none', true, false));
+    }
+
+    const button = document.createElement('button');
+
+    if (!session || !session.playerId) {
+      button.textContent = 'DEELNEMEN OM TE VOORSPELLEN';
+      button.onclick = () => showPage('poules');
+    } else if (hasSavedPrediction &&
+      (played || match.roundOpen === false)) {
+      button.textContent = 'BEKIJK VOORSPELLING';
+      button.onclick = () => openPrediction(match.id, true);
+    } else if (played) {
+      button.textContent = 'WEDSTRIJD GESPEELD';
+      button.disabled = true;
+    } else if (match.roundOpen === false) {
+      button.textContent = 'RONDE GESLOTEN';
+      button.disabled = true;
+    } else {
+      button.textContent = (hasSavedPrediction || hasDraftPrediction)
+        ? 'BEKIJK / AANPASSEN'
+        : 'VOORSPEL WEDSTRIJD';
+      button.onclick = () => openPrediction(match.id);
+    }
+
+    card.appendChild(button);
+
+    if (
+      session &&
+      session.playerId &&
+      match.roundOpen === false
+    ) {
+      const viewButton = document.createElement('button');
+      viewButton.type = 'button';
+      viewButton.className = 'secondary-button';
+      viewButton.textContent = 'BEKIJK VOORSPELLINGEN VAN IEDEREEN';
+      viewButton.addEventListener('click', function() {
+        openMatchPredictions(match.id);
+      });
+      card.appendChild(viewButton);
+    }
+
+    list.appendChild(card);
+  });
+}
+
+
+// VOORSPELLINGSSCHERM OPENEN
+
+function openPrediction(matchId, readOnly = false) {
+  const match = matchesCache.find(item =>
+    String(item.id) === String(matchId)
+  );
+
+  if (!match) return;
+
+  const session = getSession();
+
+  if (!session || !session.playerId) {
+    showPage('poules');
+    return;
+  }
+
+  const existing = getMyPrediction(match.id);
+  const draft = getDraftPrediction(match.id);
+  const hasSavedPrediction = hasPrediction(existing);
+
+  const isReadOnly = readOnly ||
+    match.status === 'Gespeeld' ||
+    match.roundOpen === false;
+
+  if (isReadOnly && !hasSavedPrediction) {
+    alert('Er is geen opgeslagen voorspelling om te bekijken.');
+    return;
+  }
+
+  currentMatch = match;
+  selectedScore = null;
+
+  hideAllPages();
+  document.getElementById('predictionPage').classList.remove('hidden');
+  setNavigationActive('prediction');
+
+  setMatchNameWithFlags(
+    document.getElementById('predictionMatchName'),
+    match
+  );
+
+  const target = SETS_TO_WIN[match.round || 'Ronde 1'];
+
+  document.getElementById('predictionRoundInfo').textContent =
+    match.round + ' · Eerste speler met ' + target + ' sets wint.';
+
+  document.getElementById('predictionMessage').className = 'message';
+  document.getElementById('predictionMessage').textContent = '';
+
+  const saveButton = document.getElementById('savePredictionButton');
+
+  if (draft) {
+    selectedScore = { sets1: Number(draft.sets1), sets2: Number(draft.sets2) };
+  } else if (hasSavedPrediction) {
+    selectedScore = {
+      sets1: Number(existing.predictedSets1),
+      sets2: Number(existing.predictedSets2)
+    };
+  }
+
+  if (isReadOnly) {
+    saveButton.textContent = 'ALLEEN BEKIJKEN';
+    saveButton.disabled = true;
+  } else {
+    saveButton.textContent = 'ALLES OPSLAAN (' + Object.keys(draftPredictions).length + ')';
+    saveButton.disabled = Object.keys(draftPredictions).length === 0;
+  }
+
+  renderScoreOptions(match, target, isReadOnly);
+  currentPage = 'prediction';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+
+// UITSLAGEN TONEN
+
+function renderScoreOptions(match, target, readOnly = false) {
+  const container = document.getElementById('scoreOptions');
+  container.innerHTML = '';
+
+  const options = [];
+
+  for (let loserScore = 0; loserScore < target; loserScore++) {
+    options.push({ sets1: target, sets2: loserScore });
+    options.push({ sets1: loserScore, sets2: target });
+  }
+
+  options.forEach(option => {
+    const button = document.createElement('button');
+    button.className = 'score-option';
+    button.textContent = option.sets1 + ' – ' + option.sets2;
+
+    if (
+      selectedScore &&
+      selectedScore.sets1 === option.sets1 &&
+      selectedScore.sets2 === option.sets2
+    ) {
+      button.classList.add('selected');
+    }
+
+    if (readOnly) {
+      button.disabled = true;
+    } else {
+      button.addEventListener('click', function() {
+        selectedScore = option;
+
+        container.querySelectorAll('.score-option').forEach(item => {
+          item.classList.remove('selected');
+        });
+
+        button.classList.add('selected');
+
+        document.getElementById('selectedScoreText').textContent =
+          'Gekozen uitslag: ' + option.sets1 + ' – ' + option.sets2;
+
+        handleDraftScoreSelected(option);
+      });
+    }
+
+    container.appendChild(button);
+  });
+
+  if (selectedScore) {
+    document.getElementById('selectedScoreText').textContent =
+      (getDraftPrediction(match.id) ? 'Tijdelijk bewaarde voorspelling: ' : 'Jouw opgeslagen voorspelling: ') +
+      selectedScore.sets1 + ' – ' + selectedScore.sets2;
+  } else {
+    document.getElementById('selectedScoreText').textContent =
+      'Klik op een uitslag om deze te kiezen.';
+  }
+}
+
+
+// ALLE TIJDELIJKE VOORSPELLINGEN IN ÉÉN KEER OPSLAAN
+
+document.getElementById('savePredictionButton')
+  .addEventListener('click', function() {
+    const session = getSession();
+    const entries = Object.values(draftPredictions);
+
+    if (!session || !session.playerId || entries.length === 0) return;
+
+    const button = this;
+    button.disabled = true;
+    button.textContent = 'ALLES OPSLAAN...';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        clearDraftPredictions();
+        button.textContent = 'OPGESLAGEN!';
+        const message = document.getElementById('predictionMessage');
+        message.textContent = result.message || 'Alle voorspellingen zijn opgeslagen!';
+        message.className = 'message success';
+
+        loadPlayerMatches(function() {
+          loadMatches();
+          button.textContent = 'ALLES OPSLAAN';
+          button.disabled = true;
+          showPage(currentMatch ? (currentMatch.round || 'Ronde 1') : 'Ronde 1');
+        });
+      })
+      .withFailureHandler(function(error) {
+        button.disabled = false;
+        button.textContent = 'ALLES OPSLAAN (' + entries.length + ')';
+        const message = document.getElementById('predictionMessage');
+        message.textContent = error.message || 'De voorspellingen konden niet worden opgeslagen.';
+        message.className = 'message error';
+        loadMatches();
+      })
+      .savePredictionsBatch(session.playerId, entries);
+  });
+
+
+// TERUG NAAR RONDE
+
+document.getElementById('backToRound')
+  .addEventListener('click', function() {
+    showPage(currentMatch ? (currentMatch.round || 'Ronde 1') : 'Ronde 1');
+  });
+
+
+
+// STATISTIEKEN
+
+function loadStatistics() {
+  const session = getSession();
+  const chart = document.getElementById('statisticsChart');
+  const list = document.getElementById('statisticsPlayersList');
+
+  if (!session || !session.playerId) {
+    chart.textContent = 'Je moet eerst deelnemen aan een poule om statistieken te bekijken.';
+    list.innerHTML = '';
+    return;
+  }
+
+  chart.textContent = 'Statistieken laden...';
+  list.textContent = 'Deelnemers laden...';
+
+  google.script.run
+    .withSuccessHandler(function(data) {
+      statisticsDataCache = data || { dates: [], players: [] };
+      renderStatistics();
+    })
+    .withFailureHandler(function(error) {
+      chart.textContent = error.message || 'Statistieken konden niet worden geladen.';
+      list.innerHTML = '';
+    })
+    .getPoolStatistics(session.playerId);
+}
+
+function renderStatistics() {
+  const data = statisticsDataCache;
+  const chart = document.getElementById('statisticsChart');
+  const list = document.getElementById('statisticsPlayersList');
+
+  if (!data || !Array.isArray(data.players) || data.players.length === 0) {
+    chart.textContent = 'Er zijn nog geen statistieken beschikbaar.';
+    list.innerHTML = '';
+    return;
+  }
+
+  renderStatisticsChart(data, chart);
+  list.innerHTML = '';
+
+  const colors = ['#55d98b', '#64b5f6', '#ffca68', '#ce93d8', '#ff8a80',
+    '#80cbc4', '#b0bec5', '#f48fb1', '#aed581', '#ffb74d'];
+
+  data.players.forEach(function(player, index) {
+    const row = document.createElement('div');
+    row.className = 'statistics-player-row';
+
+    const name = document.createElement('button');
+    name.type = 'button';
+    name.textContent = player.name;
+    name.addEventListener('click', function() {
+      showPlayerStatistics(player.playerId);
+    });
+
+    const points = document.createElement('span');
+    points.className = 'statistics-player-points';
+    points.textContent = Number(player.points || 0) + ' punten';
+
+    row.appendChild(name);
+    row.appendChild(points);
+    list.appendChild(row);
+  });
+
+  if (selectedStatsPlayerId) {
+    showPlayerStatistics(selectedStatsPlayerId);
+  } else {
+    document.getElementById('selectedStatisticsCard').classList.add('hidden');
+  }
+}
+
+function renderStatisticsChart(data, container) {
+  container.innerHTML = '';
+
+  if (!data.dates || data.dates.length === 0) {
+    container.textContent = 'Er zijn nog geen gespeelde wedstrijden met een speeldatum. De grafiek verschijnt zodra uitslagen zijn verwerkt.';
+    return;
+  }
+
+  const ns = 'http://www.w3.org/2000/svg';
+  const width = Math.max(620, data.dates.length * 82 + 100);
+  const height = 340;
+  const left = 55, right = 18, top = 20, bottom = 65;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+
+  const maxPoints = Math.max(10, ...data.players.map(p =>
+    Math.max(0, ...((p.series || []).map(s => Number(s.totalPoints || 0))))
+  ));
+  const yMax = Math.ceil(maxPoints / 10) * 10;
+
+  const svg = document.createElementNS(ns, 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+  svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Puntenontwikkeling per dag');
+
+  function add(tag, attrs, textValue) {
+    const el = document.createElementNS(ns, tag);
+    Object.keys(attrs || {}).forEach(key => el.setAttribute(key, attrs[key]));
+    if (textValue !== undefined) el.textContent = textValue;
+    svg.appendChild(el);
+    return el;
+  }
+
+  for (let tick = 0; tick <= 4; tick++) {
+    const value = yMax * tick / 4;
+    const y = top + plotHeight - (value / yMax) * plotHeight;
+    add('line', { x1: left, y1: y, x2: width-right, y2: y,
+      stroke: '#405047', 'stroke-width': 1 });
+    add('text', { x: left-10, y: y+5, fill: '#b8c9bd',
+      'font-size': 13, 'text-anchor': 'end' }, String(Math.round(value)));
+  }
+
+  const colors = ['#55d98b', '#64b5f6', '#ffca68', '#ce93d8', '#ff8a80',
+    '#80cbc4', '#b0bec5', '#f48fb1', '#aed581', '#ffb74d'];
+
+  data.players.forEach(function(player, playerIndex) {
+    const values = player.series || [];
+    const coords = values.map(function(point, index) {
+      const x = data.dates.length === 1
+        ? left + plotWidth / 2
+        : left + (index / (data.dates.length - 1)) * plotWidth;
+      const y = top + plotHeight -
+        (Number(point.totalPoints || 0) / yMax) * plotHeight;
+      return [x, y];
+    });
+
+    if (coords.length) {
+      add('polyline', {
+        points: coords.map(p => p[0] + ',' + p[1]).join(' '),
+        fill: 'none',
+        stroke: colors[playerIndex % colors.length],
+        'stroke-width': player.playerId === selectedStatsPlayerId ? 4 : 2.5,
+        'stroke-linecap': 'round',
+        'stroke-linejoin': 'round',
+        opacity: player.playerId === selectedStatsPlayerId ? 1 : 0.85
+      });
+      coords.forEach(function(point, index) {
+        add('circle', {
+          cx: point[0], cy: point[1],
+          r: player.playerId === selectedStatsPlayerId ? 4.5 : 3,
+          fill: colors[playerIndex % colors.length]
+        });
+      });
+    }
+  });
+
+  data.dates.forEach(function(date, index) {
+    const x = data.dates.length === 1
+      ? left + plotWidth / 2
+      : left + (index / (data.dates.length - 1)) * plotWidth;
+    const parts = String(date).split('-');
+    const label = parts.length === 3 ? parts[2] + '-' + parts[1] : date;
+    add('text', {
+      x: x, y: height - 27, fill: '#b8c9bd',
+      'font-size': 13, 'text-anchor': 'middle'
+    }, label);
+  });
+
+  container.appendChild(svg);
+
+  const legend = document.createElement('div');
+  legend.className = 'statistics-legend';
+  data.players.forEach(function(player, index) {
+    const item = document.createElement('span');
+    const dot = document.createElement('i');
+    dot.style.background = colors[index % colors.length];
+    item.appendChild(dot);
+    item.appendChild(document.createTextNode(player.name));
+    legend.appendChild(item);
+  });
+  container.appendChild(legend);
+}
+
+function showPlayerStatistics(playerId) {
+  if (!statisticsDataCache) return;
+
+  const player = statisticsDataCache.players.find(item =>
+    String(item.playerId) === String(playerId)
+  );
+  if (!player) return;
+
+  const session = getSession();
+  const ownPlayer = statisticsDataCache.players.find(item =>
+    session && String(item.playerId) === String(session.playerId)
+  );
+  if (!ownPlayer) return;
+
+  selectedStatsPlayerId = String(playerId);
+  document.getElementById('selectedStatisticsCard').classList.remove('hidden');
+  document.getElementById('selectedStatisticsTitle').textContent =
+    'Statistieken ' + player.name;
+
+  const details = document.getElementById('selectedStatisticsDetails');
+  details.innerHTML = '';
+
+  function addComparison(grid, label, selectedValue, ownValue) {
+    const box = document.createElement('div');
+    box.className = 'statistics-detail-item';
+
+    const heading = document.createElement('span');
+    heading.className = 'statistics-compare-label';
+    heading.textContent = label;
+    box.appendChild(heading);
+
+    const columns = document.createElement('div');
+    columns.className = 'statistics-compare-columns';
+
+    [
+      { name: player.name, value: selectedValue, own: false },
+      { name: 'Jij (' + ownPlayer.name + ')', value: ownValue, own: true }
+    ].forEach(function(entry) {
+      const side = document.createElement('div');
+      side.className = 'statistics-compare-side' + (entry.own ? ' own' : '');
+
+      const name = document.createElement('span');
+      name.className = 'statistics-compare-name';
+      name.textContent = entry.name;
+
+      const value = document.createElement('span');
+      value.className = 'statistics-detail-value';
+      value.textContent = String(entry.value ?? 0);
+
+      side.appendChild(name);
+      side.appendChild(value);
+      columns.appendChild(side);
+    });
+
+    box.appendChild(columns);
+    grid.appendChild(box);
+  }
+
+  const grid = document.createElement('div');
+  grid.className = 'statistics-detail-grid';
+
+  const items = [
+    ['Totaal aantal punten', player.points, ownPlayer.points],
+    ['Exact voorspeld', player.exactPredictions, ownPlayer.exactPredictions],
+    ['Goed voorspelde winnaars', player.correctWinners, ownPlayer.correctWinners],
+    ['Goed voorspelde winnaars (%)', Number(player.correctWinnerPercent || 0) + '%', Number(ownPlayer.correctWinnerPercent || 0) + '%'],
+    ['Voorspelde gespeelde wedstrijden', player.playedPredictions, ownPlayer.playedPredictions]
+  ];
+
+  items.forEach(function(item) {
+    addComparison(grid, item[0], item[1], item[2]);
+  });
+  details.appendChild(grid);
+
+  const roundsTitle = document.createElement('h3');
+  roundsTitle.textContent = 'Punten per ronde';
+  details.appendChild(roundsTitle);
+
+  const rounds = document.createElement('div');
+  rounds.className = 'statistics-detail-grid';
+  ROUND_NAMES.forEach(function(roundName) {
+    addComparison(
+      rounds,
+      roundName,
+      Number((player.roundPoints || {})[roundName] || 0) + ' punten',
+      Number((ownPlayer.roundPoints || {})[roundName] || 0) + ' punten'
+    );
+  });
+  details.appendChild(rounds);
+
+  renderStatisticsChart(statisticsDataCache, document.getElementById('statisticsChart'));
+}
+
+document.getElementById('showAllStatisticsButton')
+  .addEventListener('click', function() {
+    selectedStatsPlayerId = null;
+    document.getElementById('selectedStatisticsCard').classList.add('hidden');
+    renderStatisticsChart(statisticsDataCache, document.getElementById('statisticsChart'));
+  });
+
+
+// KLASSEMENT
+
+function loadLeaderboard() {
+  const list = document.getElementById('leaderboardList');
+  const session = getSession();
+
+  list.textContent = 'Klassement laden...';
+
+  if (!session || !session.playerId) {
+    list.textContent =
+      'Je moet eerst deelnemen aan een poule om het klassement te bekijken.';
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(players) {
+      list.innerHTML = '';
+
+      if (!players || players.length === 0) {
+        list.textContent = 'Er zijn nog geen deelnemers.';
+        return;
+      }
+
+      players.forEach(function(player) {
+        const row = document.createElement('div');
+        row.className = 'leaderboard-row';
+
+        const rank = document.createElement('div');
+        rank.className = 'leaderboard-rank';
+        rank.textContent = player.rank + '.';
+
+        const name = document.createElement('button');
+        name.className = 'leaderboard-name-button';
+        name.type = 'button';
+        name.textContent = player.name;
+
+        name.addEventListener('click', function() {
+          openPlayerRounds(player);
+        });
+
+        const points = document.createElement('div');
+        points.className = 'leaderboard-points';
+        points.textContent = player.points + ' punten';
+
+        row.appendChild(rank);
+        row.appendChild(name);
+        row.appendChild(points);
+        list.appendChild(row);
+      });
+    })
+    .withFailureHandler(function(error) {
+      list.textContent = error.message;
+    })
+    .getLeaderboard(session.playerId);
+}
+
+
+// RONDEOVERZICHT VAN DEELNEMER
+
+function openPlayerRounds(player) {
+  const session = getSession();
+
+  if (!session || !session.playerId) {
+    showPage('poules');
+    return;
+  }
+
+  if (!player || !player.playerId) {
+    alert('De gegevens van deze deelnemer ontbreken.');
+    return;
+  }
+
+  selectedLeaderboardPlayer = {
+    playerId: String(player.playerId),
+    name: String(player.name || 'Deelnemer')
+  };
+
+  selectedPlayerRound = null;
+  currentPage = 'playerRounds';
+
+  hideAllPages();
+  document.getElementById('playerRoundsPage').classList.remove('hidden');
+  setNavigationActive('playerRounds');
+
+  document.getElementById('playerRoundsTitle').textContent =
+    'Voorspellingen van ' + selectedLeaderboardPlayer.name;
+
+  const list = document.getElementById('playerRoundsList');
+  list.innerHTML = '';
+  list.textContent = 'Rondes laden...';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      if (currentPage !== 'playerRounds') return;
+
+      list.innerHTML = '';
+
+      if (!result || !Array.isArray(result.rounds)) {
+        list.textContent = 'Er konden geen rondes worden opgehaald.';
+        return;
+      }
+
+      selectedLeaderboardPlayer.name =
+        result.playerName || selectedLeaderboardPlayer.name;
+
+      document.getElementById('playerRoundsTitle').textContent =
+        'Voorspellingen van ' + selectedLeaderboardPlayer.name;
+
+      result.rounds.forEach(function(roundInfo) {
+        const card = document.createElement('div');
+        card.className = 'player-round-card';
+
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'player-round-button';
+
+        const name = document.createElement('span');
+        name.className = 'player-round-name';
+        name.textContent = roundInfo.round;
+
+        const status = document.createElement('span');
+        status.className = 'player-round-status';
+        status.textContent = roundInfo.isOpen
+          ? 'Nog open · verborgen'
+          : 'Gesloten · bekijken';
+
+        const arrow = document.createElement('span');
+        arrow.className = 'player-round-arrow';
+        arrow.textContent = roundInfo.isOpen ? '🔒' : '›';
+
+        button.appendChild(name);
+        button.appendChild(status);
+        button.appendChild(arrow);
+
+        if (roundInfo.isOpen || !roundInfo.canView) {
+          button.disabled = true;
+        } else {
+          button.addEventListener('click', function() {
+            openPlayerRoundPredictions(roundInfo.round);
+          });
+        }
+
+        card.appendChild(button);
+        list.appendChild(card);
+      });
+    })
+    .withFailureHandler(function(error) {
+      list.innerHTML = '';
+
+      const message = document.createElement('div');
+      message.className = 'message error';
+      message.textContent =
+        error.message || 'Er ging iets mis bij het ophalen van de rondes.';
+
+      list.appendChild(message);
+    })
+    .getPlayerRoundOverview(
+      session.playerId,
+      selectedLeaderboardPlayer.playerId
+    );
+}
+
+
+// VOORSPELLINGEN VAN GESLOTEN RONDE
+
+function openPlayerRoundPredictions(round) {
+  const session = getSession();
+
+  if (!session || !session.playerId || !selectedLeaderboardPlayer) {
+    alert('De deelnemer kon niet worden gevonden.');
+    return;
+  }
+
+  if (!ROUND_NAMES.includes(round)) {
+    alert('Ongeldige ronde.');
+    return;
+  }
+
+  selectedPlayerRound = round;
+
+  hideAllPages();
+  document.getElementById('playerPredictionsPage').classList.remove('hidden');
+  setNavigationActive('playerPredictions');
+
+  document.getElementById('playerPredictionsTitle').textContent =
+    round + ' · ' + selectedLeaderboardPlayer.name;
+
+  document.getElementById('playerPredictionsIntro').textContent =
+    'Voorspellingen van ' + selectedLeaderboardPlayer.name +
+    ' voor ' + round + '.';
+
+  const list = document.getElementById('playerPredictionsList');
+  list.innerHTML = '';
+  list.textContent = 'Voorspellingen laden...';
+
+  currentPage = 'playerPredictions';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      if (currentPage !== 'playerPredictions') return;
+
+      list.innerHTML = '';
+
+      if (!result || !Array.isArray(result.matches)) {
+        list.textContent = 'Er konden geen voorspellingen worden opgehaald.';
+        return;
+      }
+
+      const summary = document.createElement('div');
+      summary.className = 'round-points-summary';
+      summary.textContent =
+        'Totaal behaalde punten in ' + round + ': ' +
+        Number(result.roundPoints || 0) + ' punten';
+      list.appendChild(summary);
+
+      if (result.matches.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'Er zijn nog geen wedstrijden in deze ronde.';
+        list.appendChild(empty);
+        return;
+      }
+
+      result.matches.forEach(function(match) {
+        const card = document.createElement('div');
+        card.className = 'other-prediction-card';
+
+        const played = match.status === 'Gespeeld';
+        const hasSavedPrediction = !!match.hasPrediction;
+
+        card.classList.add(
+          getOutcomeClass(match.outcome, played, hasSavedPrediction)
+        );
+
+        const matchName = document.createElement('div');
+        matchName.className = 'other-prediction-match';
+        setMatchNameWithFlags(matchName, match);
+        card.appendChild(matchName);
+
+        if (hasSavedPrediction) {
+          const score = document.createElement('div');
+          score.className = 'other-prediction-score';
+          score.textContent =
+            'Voorspelling: ' +
+            match.predictedSets1 + ' – ' +
+            match.predictedSets2;
+          card.appendChild(score);
+
+          if (match.predictedWinner) {
+            const winner = document.createElement('div');
+            winner.className = 'other-prediction-winner';
+            winner.textContent = 'Verwachte winnaar: ' + match.predictedWinner;
+            card.appendChild(winner);
+          }
+        } else {
+          const empty = document.createElement('div');
+          empty.className = 'other-prediction-empty';
+          empty.textContent = 'Nog geen voorspelling ingevuld.';
+          card.appendChild(empty);
+        }
+
+        if (played) {
+          const actualResult = document.createElement('div');
+          actualResult.className = 'other-prediction-result';
+          actualResult.textContent =
+            'Officiële uitslag: ' + match.sets1 + ' – ' + match.sets2;
+          card.appendChild(actualResult);
+
+          card.appendChild(createOutcomeLabel(
+            match.outcome,
+            true,
+            hasSavedPrediction
+          ));
+
+          const points = document.createElement('div');
+          points.className = 'match-points';
+          points.textContent =
+            '+' + Number(match.points || 0) + ' punten';
+          card.appendChild(points);
+        } else {
+          card.appendChild(createOutcomeLabel(
+            match.outcome,
+            false,
+            hasSavedPrediction
+          ));
+        }
+
+        list.appendChild(card);
+      });
+    })
+    .withFailureHandler(function(error) {
+      list.innerHTML = '';
+
+      const message = document.createElement('div');
+      message.className = 'message error';
+      message.textContent =
+        error.message ||
+        'Deze voorspellingen konden niet worden opgehaald.';
+
+      list.appendChild(message);
+    })
+    .getPlayerRoundPredictions(
+      session.playerId,
+      selectedLeaderboardPlayer.playerId,
+      round
+    );
+}
+
+
+// VOORSPELLINGEN VAN IEDEREEN BIJ ÉÉN WEDSTRIJD
+
+function openMatchPredictions(matchId) {
+  const session = getSession();
+
+  if (!session || !session.playerId) {
+    showPage('poules');
+    return;
+  }
+
+  const match = matchesCache.find(item =>
+    String(item.id) === String(matchId)
+  );
+
+  if (!match) {
+    alert('Deze wedstrijd kon niet worden gevonden.');
+    return;
+  }
+
+  if (match.roundOpen !== false) {
+    alert('De voorspellingen zijn pas zichtbaar nadat de hele ronde is gesloten.');
+    return;
+  }
+
+  selectedMatchForPredictions = match;
+  currentPage = 'matchPredictions';
+
+  hideAllPages();
+  document.getElementById('matchPredictionsPage').classList.remove('hidden');
+  setNavigationActive('matchPredictions');
+
+  setMatchNameWithFlags(
+    document.getElementById('matchPredictionsTitle'),
+    match
+  );
+
+  const intro = document.getElementById('matchPredictionsIntro');
+  intro.textContent =
+    match.round + ' · Officiële uitslag: ' +
+    (match.status === 'Gespeeld'
+      ? match.sets1 + ' – ' + match.sets2
+      : 'Nog niet gespeeld');
+
+  const list = document.getElementById('matchPredictionsList');
+  list.innerHTML = '';
+  list.textContent = 'Voorspellingen laden...';
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      if (currentPage !== 'matchPredictions') return;
+
+      list.innerHTML = '';
+
+      if (!result || !Array.isArray(result.predictions)) {
+        list.textContent = 'Er konden geen voorspellingen worden opgehaald.';
+        return;
+      }
+
+      if (result.roundOpen === true) {
+        list.textContent =
+          'Deze ronde is nog open. De voorspellingen zijn daarom verborgen.';
+        return;
+      }
+
+      if (result.status === 'Gespeeld') {
+        const official = document.createElement('div');
+        official.className = 'round-points-summary';
+        official.textContent =
+          'Officiële uitslag: ' + result.sets1 + ' – ' + result.sets2;
+        list.appendChild(official);
+      }
+
+      if (result.predictions.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'Er zijn nog geen deelnemers of voorspellingen.';
+        list.appendChild(empty);
+        return;
+      }
+
+      result.predictions.forEach(function(item) {
+        const card = document.createElement('div');
+        card.className = 'other-prediction-card';
+
+        const played = result.status === 'Gespeeld';
+        const hasSavedPrediction = !!item.hasPrediction;
+
+        card.classList.add(
+          getOutcomeClass(item.outcome, played, hasSavedPrediction)
+        );
+
+        const name = document.createElement('div');
+        name.className = 'other-prediction-match';
+        name.textContent = item.playerName || item.name || 'Deelnemer';
+        card.appendChild(name);
+
+        if (hasSavedPrediction) {
+          const score = document.createElement('div');
+          score.className = 'other-prediction-score';
+          score.textContent =
+            'Voorspelling: ' +
+            item.predictedSets1 + ' – ' +
+            item.predictedSets2;
+          card.appendChild(score);
+
+          if (item.predictedWinner) {
+            const winner = document.createElement('div');
+            winner.className = 'other-prediction-winner';
+            winner.textContent =
+              'Verwachte winnaar: ' + item.predictedWinner;
+            card.appendChild(winner);
+          }
+        } else {
+          const empty = document.createElement('div');
+          empty.className = 'other-prediction-empty';
+          empty.textContent = 'Geen voorspelling ingevuld.';
+          card.appendChild(empty);
+        }
+
+        if (played) {
+          card.appendChild(createOutcomeLabel(
+            item.outcome,
+            true,
+            hasSavedPrediction
+          ));
+
+          const points = document.createElement('div');
+          points.className = 'match-points';
+          points.textContent =
+            '+' + Number(item.points || 0) + ' punten';
+          card.appendChild(points);
+        } else {
+          card.appendChild(createOutcomeLabel(
+            item.outcome,
+            false,
+            hasSavedPrediction
+          ));
+        }
+
+        list.appendChild(card);
+      });
+
+      // WINKANSEN TONEN
+      if (
+        result.winProbability1 !== null &&
+        result.winProbability1 !== undefined &&
+        result.winProbability2 !== null &&
+        result.winProbability2 !== undefined
+      ) {
+        const probability = document.createElement('div');
+        probability.className = 'round-points-summary';
+
+        const title = document.createElement('div');
+        title.textContent = 'Winkans volgens bookmakers';
+        title.style.marginBottom = '12px';
+        probability.appendChild(title);
+
+        const player1 = document.createElement('div');
+        player1.textContent =
+          result.player1 + ': ' + result.winProbability1 + '%';
+        player1.style.marginBottom = '8px';
+        probability.appendChild(player1);
+
+        const player2 = document.createElement('div');
+        player2.textContent =
+          result.player2 + ': ' + result.winProbability2 + '%';
+        probability.appendChild(player2);
+
+        list.appendChild(probability);
+      }
+    })
+    .withFailureHandler(function(error) {
+      list.innerHTML = '';
+
+      const message = document.createElement('div');
+      message.className = 'message error';
+      message.textContent =
+        error.message ||
+        'De voorspellingen konden niet worden opgehaald.';
+
+      list.appendChild(message);
+    })
+    .getMatchPredictions(session.playerId, matchId);
+}
+
+
+// TERUGKNOPPEN
+
+document.getElementById('backToLeaderboardFromRounds')
+  .addEventListener('click', function() {
+    showPage('klassement');
+  });
+
+document.getElementById('backToPlayerRounds')
+  .addEventListener('click', function() {
+    if (selectedLeaderboardPlayer) {
+      openPlayerRounds({
+        playerId: selectedLeaderboardPlayer.playerId,
+        name: selectedLeaderboardPlayer.name
+      });
+    } else {
+      showPage('klassement');
+    }
+  });
+
+document.getElementById('backToRoundFromMatch')
+  .addEventListener('click', function() {
+    const round = selectedMatchForPredictions
+      ? (selectedMatchForPredictions.round || 'Ronde 1')
+      : 'Ronde 1';
+
+    showPage(round);
+  });
+
+
+// MELDINGEN
+
+function showMessage(elementId, message, success) {
+  const element = document.getElementById(elementId);
+  element.textContent = message;
+  element.className = 'message ' + (success ? 'success' : 'error');
+}
+
+
+// BESTAANDE DEELNAME HERSTELLEN
+
+document.getElementById('restoreForm')
+  .addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const button = document.getElementById('restoreButton');
+    button.disabled = true;
+    button.textContent = 'BEZIG MET HERSTELLEN...';
+
+    const message = document.getElementById('restoreMessage');
+    message.className = 'message';
+    message.textContent = '';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        try {
+          saveSession(result, result.poolName);
+          loadDraftPredictions();
+
+          showMessage(
+            'restoreMessage',
+            result.message + ' Welkom terug, ' + result.playerName + '!',
+            true
+          );
+
+          button.disabled = false;
+          button.textContent = 'DEELNAME HERSTELLEN';
+
+          loadPlayerMatches(function() {
+            renderMyPools();
+            updateActivePoolBar();
+            loadMatches();
+            showPage('Ronde 1');
+          });
+        } catch (error) {
+          showMessage(
+            'restoreMessage',
+            'De deelname is gevonden, maar kon niet op dit apparaat worden opgeslagen. Probeer de website opnieuw te openen in Safari.',
+            false
+          );
+
+          button.disabled = false;
+          button.textContent = 'BESTAANDE DEELNAME HERSTELLEN';
+        }
+      })
+      .withFailureHandler(function(error) {
+        showMessage(
+          'restoreMessage',
+          error.message || 'Er ging iets mis bij het herstellen.',
+          false
+        );
+
+        button.disabled = false;
+        button.textContent = 'BESTAANDE DEELNAME HERSTELLEN';
+      })
+      .restorePoolSession(
+        document.getElementById('restoreName').value,
+        document.getElementById('restoreCode').value
+      );
+  });
+
+
+// POULE AANMAKEN
+
+document.getElementById('createForm')
+  .addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const button = document.getElementById('createButton');
+    const poolName = document.getElementById('poolName').value.trim();
+
+    button.disabled = true;
+    button.textContent = 'BEZIG...';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        saveSession(result, poolName);
+        loadDraftPredictions();
+
+        showMessage(
+          'createMessage',
+          result.message + ' Je spelersnaam is: ' + result.playerName,
+          true
+        );
+
+        button.disabled = false;
+        button.textContent = 'POULE AANMAKEN';
+
+        loadPlayerMatches(function() {
+          renderMyPools();
+          updateActivePoolBar();
+        });
+      })
+      .withFailureHandler(function(error) {
+        showMessage('createMessage', error.message, false);
+        button.disabled = false;
+        button.textContent = 'POULE AANMAKEN';
+      })
+      .createPool(
+        poolName,
+        document.getElementById('poolCode').value,
+        document.getElementById('creatorName').value,
+        document.getElementById('adminCode').value
+      );
+  });
+
+
+// DEELNEMEN AAN POULE
+
+document.getElementById('joinForm')
+  .addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const button = document.getElementById('joinButton');
+    button.disabled = true;
+    button.textContent = 'BEZIG...';
+
+    google.script.run
+      .withSuccessHandler(function(result) {
+        saveSession(
+          result,
+          result.poolName || 'Poule ' + result.poolId.substring(0, 6)
+        );
+        loadDraftPredictions();
+
+        showMessage('joinMessage', result.message, true);
+
+        button.disabled = false;
+        button.textContent = 'JE DOET MEE!';
+
+        loadPlayerMatches(function() {
+          renderMyPools();
+          updateActivePoolBar();
+        });
+      })
+      .withFailureHandler(function(error) {
+        showMessage('joinMessage', error.message, false);
+        button.disabled = false;
+        button.textContent = 'DEELNEMEN';
+      })
+      .joinPool(
+        document.getElementById('joinName').value,
+        document.getElementById('joinCode').value
+      );
+  });
+
+
+// AUTOMATISCH INLOGGEN MET DE PERSOONLIJKE SESSIESLEUTEL
+
+function restoreSavedSessionsWithTokens(callback) {
+  let sessions = getSessions();
+
+  if (!Array.isArray(sessions) || sessions.length === 0) {
+    callback();
+    return;
+  }
+
+  const sessionsToRestore = sessions.filter(session =>
+    session &&
+    session.sessionToken &&
+    session.poolId
+  );
+
+  if (sessionsToRestore.length === 0) {
+    callback();
+    return;
+  }
+
+  let completed = 0;
+
+  function finishOne() {
+    completed++;
+
+    if (completed === sessionsToRestore.length) {
+      saveAllSessions(sessions);
+      callback();
+    }
+  }
+
+  sessionsToRestore.forEach(session => {
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (result && result.success) {
+          const index = sessions.findIndex(item =>
+            String(item.poolId) === String(session.poolId)
+          );
+
+          if (index !== -1) {
+            sessions[index] = {
+              ...sessions[index],
+              ...result,
+              sessionToken: session.sessionToken
+            };
+          }
+        }
+
+        finishOne();
+      })
+      .withFailureHandler(function(error) {
+        console.error(
+          'Automatisch herstellen mislukt:',
+          error
+        );
+
+        finishOne();
+      })
+      .restoreSessionByToken(session.sessionToken);
+  });
+}
+
+
+// START
+
+function startApp() {
+  loadDraftPredictions();
+  if (INITIAL_URL_TOKEN) {
+    google.script.run
+      .withSuccessHandler(function(result) {
+        if (result && result.success) {
+          result.sessionToken = result.sessionToken || INITIAL_URL_TOKEN;
+          IN_MEMORY_SESSION = result;
+          loadDraftPredictions();
+          try {
+            saveSession(result, result.poolName);
+          } catch (e) {}
+        }
+
+        updateActivePoolBar();
+        loadMatches();
+
+        loadPlayerMatches(function() {
+          updateActivePoolBar();
+          renderMyPools();
+        });
+      })
+      .withFailureHandler(function(err) {
+        alert('Inloglink werkt niet: ' + (err && err.message ? err.message : err));
+        loadMatches();
+      })
+      .restoreSessionByToken(INITIAL_URL_TOKEN);
+
+    return;
+  }
+
+  restoreSavedSessionsWithTokens(function() {
+    loadDraftPredictions();
+    updateActivePoolBar();
+    loadMatches();
+
+    loadPlayerMatches(function() {
+      updateActivePoolBar();
+      renderMyPools();
+    });
+  });
+}
+
+startApp();
+</script>
+
 </body>
 </html>
