@@ -2037,10 +2037,18 @@ function renderMyPools() {
 
 // WEDSTRIJDEN LADEN
 
+let initialRoundSelected = false;
+
 function loadMatches() {
   google.script.run
     .withSuccessHandler(function(matches) {
       matchesCache = matches || [];
+
+      if (!initialRoundSelected && ROUND_NAMES.includes(currentPage)) {
+        initialRoundSelected = true;
+        showPage(getCurrentRound(matchesCache));
+        return;
+      }
 
       if (ROUND_NAMES.includes(currentPage)) renderRound(currentPage);
     })
@@ -2050,7 +2058,6 @@ function loadMatches() {
     })
     .getMatches();
 }
-
 
 // EIGEN VOORSPELLINGEN LADEN
 
@@ -3508,7 +3515,7 @@ document.getElementById('restoreForm')
             renderMyPools();
             updateActivePoolBar();
             loadMatches();
-            showPage('Ronde 1');
+            showPage(getCurrentRound(matchesCache));
           });
         } catch (error) {
           showMessage(
@@ -3733,6 +3740,22 @@ function startApp() {
 }
 
 startApp();
+function getCurrentRound(matches) {
+  if (!Array.isArray(matches) || matches.length === 0) {
+    return ROUND_NAMES[0];
+  }
+
+  for (const round of ROUND_NAMES) {
+    const hasOpenMatch = matches.some(
+      m => m.round === round && String(m.status).trim() !== 'Gespeeld'
+    );
+    if (hasOpenMatch) {
+      return round;
+    }
+  }
+
+  return ROUND_NAMES[ROUND_NAMES.length - 1];
+}
 </script>
 
 </body>
