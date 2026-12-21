@@ -1776,7 +1776,7 @@ document.getElementById('player2').addEventListener(
     statusEl.textContent = '';
 
     try {
-      const res = await fetch('JOUW_WEB_APP_URL?action=syncWikipedia');
+     const res = await fetch('https://script.google.com/macros/s/AKfycbwlOga9y4eXrJcSiGWNzFSz0yvusOqogoUSERDOcbhp3PJ2Xp45CE79_9JGpbbDNUpz/exec?action=syncWikipedia');
       const data = await res.json();
 
       if (data.ok) {
