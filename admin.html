@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -11,14 +10,13 @@
 
     body {
       margin: 0;
+      padding-top: 55px;
       background: #101411;
       color: white;
       font-family: Arial, sans-serif;
       overflow-x: hidden;
     }
-body {
-  padding-top: 55px;
-}
+
     header {
       background: #191f1b;
       padding: 18px 5%;
@@ -235,22 +233,22 @@ body {
       color: #aaa;
       font-size: 13px;
     }
-    
+
     .players-toggle {
-  width: 100%;
-  text-align: left;
-  background: #26352b;
-  border: 1px solid #465349;
-  margin-top: 15px;
-}
+      width: 100%;
+      text-align: left;
+      background: #26352b;
+      border: 1px solid #465349;
+      margin-top: 15px;
+    }
 
-.players-toggle:hover {
-  background: #34483a;
-}
+    .players-toggle:hover {
+      background: #34483a;
+    }
 
-#registeredPlayersList {
-  margin-top: 12px;
-}
+    #registeredPlayersList {
+      margin-top: 12px;
+    }
 
     .form-grid {
       display: grid;
@@ -259,6 +257,7 @@ body {
     }
 
     .form-grid > div { min-width: 0; }
+
     .round-tabs {
       display: flex;
       flex-wrap: wrap;
@@ -306,6 +305,7 @@ body {
       border: 1px dashed #344239;
       border-radius: 8px;
     }
+
     @media(max-width: 600px) {
       header {
         padding: 15px;
@@ -341,6 +341,11 @@ body {
       button {
         width: 100%;
         margin-top: 10px;
+      }
+
+      .round-tab {
+        width: auto;
+        margin-top: 0;
       }
 
       .button-row { display: block; }
@@ -408,38 +413,38 @@ body {
 
       <label>Land</label>
       <select id="registeredPlayerCountry">
-      <option value="Argentinië|ar">Argentinië</option>
-<option value="Australië|au">Australië</option>
-<option value="België|be">België</option>
-<option value="Canada|ca">Canada</option>
-<option value="China|cn">China</option>
-<option value="Tsjechië|cz">Tsjechië</option>
-<option value="Duitsland|de">Duitsland</option>
-<option value="Engeland|gb-eng">Engeland</option>
-<option value="Filipijnen|ph">Filipijnen</option>
-<option value="Hongarije|hu">Hongarije</option>
-<option value="Hongkong|hk">Hongkong</option>
-<option value="Ierland|ie">Ierland</option>
-<option value="India|in">India</option>
-<option value="Japan|jp">Japan</option>
-<option value="Kenia|ke">Kenia</option>
-<option value="Letland|lv">Letland</option>
-<option value="Litouwen|lt">Litouwen</option>
-<option value="Macau|mo">Macau</option>
-<option value="Nederland|nl">Nederland</option>
-<option value="Nieuw-Zeeland|nz">Nieuw-Zeeland</option>
-<option value="Noord-Ierland|gb-nir">Noord-Ierland</option>
-<option value="Noorwegen|no">Noorwegen</option>
-<option value="Oostenrijk|at">Oostenrijk</option>
-<option value="Polen|pl">Polen</option>
-<option value="Portugal|pt">Portugal</option>
-<option value="Schotland|gb-sct">Schotland</option>
-<option value="Spanje|es">Spanje</option>
-<option value="Turkije|tr">Turkije</option>
-<option value="Verenigde Staten|us">Verenigde Staten</option>
-<option value="Wales|gb-wls">Wales</option>
-<option value="Zuid-Afrika|za">Zuid-Afrika</option>
-<option value="Zweden|se">Zweden</option>
+        <option value="Argentinië|ar">Argentinië</option>
+        <option value="Australië|au">Australië</option>
+        <option value="België|be">België</option>
+        <option value="Canada|ca">Canada</option>
+        <option value="China|cn">China</option>
+        <option value="Tsjechië|cz">Tsjechië</option>
+        <option value="Duitsland|de">Duitsland</option>
+        <option value="Engeland|gb-eng">Engeland</option>
+        <option value="Filipijnen|ph">Filipijnen</option>
+        <option value="Hongarije|hu">Hongarije</option>
+        <option value="Hongkong|hk">Hongkong</option>
+        <option value="Ierland|ie">Ierland</option>
+        <option value="India|in">India</option>
+        <option value="Japan|jp">Japan</option>
+        <option value="Kenia|ke">Kenia</option>
+        <option value="Letland|lv">Letland</option>
+        <option value="Litouwen|lt">Litouwen</option>
+        <option value="Macau|mo">Macau</option>
+        <option value="Nederland|nl">Nederland</option>
+        <option value="Nieuw-Zeeland|nz">Nieuw-Zeeland</option>
+        <option value="Noord-Ierland|gb-nir">Noord-Ierland</option>
+        <option value="Noorwegen|no">Noorwegen</option>
+        <option value="Oostenrijk|at">Oostenrijk</option>
+        <option value="Polen|pl">Polen</option>
+        <option value="Portugal|pt">Portugal</option>
+        <option value="Schotland|gb-sct">Schotland</option>
+        <option value="Spanje|es">Spanje</option>
+        <option value="Turkije|tr">Turkije</option>
+        <option value="Verenigde Staten|us">Verenigde Staten</option>
+        <option value="Wales|gb-wls">Wales</option>
+        <option value="Zuid-Afrika|za">Zuid-Afrika</option>
+        <option value="Zweden|se">Zweden</option>
       </select>
 
       <p class="small-note">
@@ -456,17 +461,17 @@ body {
       <hr class="section-divider">
 
       <button
-  type="button"
-  id="playersToggle"
-  class="players-toggle"
-  onclick="toggleRegisteredPlayers()"
->
-  ▶ Geregistreerde spelers openen
-</button>
+        type="button"
+        id="playersToggle"
+        class="players-toggle"
+        onclick="toggleRegisteredPlayers()"
+      >
+        ▶ Geregistreerde spelers openen
+      </button>
 
-<div id="registeredPlayersList" style="display:none;">
-  Spelers laden...
-</div>
+      <div id="registeredPlayersList" style="display:none;">
+        Spelers laden...
+      </div>
 
     </div>
 
@@ -604,7 +609,7 @@ body {
 
       <div id="batchSaveMessage" class="message"></div>
 
-     <div id="roundTabs" class="round-tabs"></div>
+      <div id="roundTabs" class="round-tabs"></div>
 
       <div id="matchList">
         Wedstrijden laden...
@@ -662,13 +667,13 @@ if (!window.google || !window.google.script || !window.google.script.run) {
   window.google.script = window.google.script || {};
   window.google.script.run = createGasRunner(null, null);
 }
+
 let adminCode = '';
 let roundStatuses = {};
 let pendingMatchEdits = [];
 let registeredPlayers = [];
 let editingPlayerName = null;
-let activeAdminRound = 'Ronde 1';  
-  
+let activeAdminRound = 'Ronde 1';
 
 const ROUNDS = [
   'Ronde 1',
@@ -771,6 +776,7 @@ function loadPlayers() {
     })
     .getAdminPlayers(adminCode);
 }
+
 function toggleRegisteredPlayers() {
   const list = document.getElementById('registeredPlayersList');
   const button = document.getElementById('playersToggle');
@@ -844,13 +850,14 @@ function renderRegisteredPlayers() {
     container.appendChild(item);
   });
 }
+
 function editRegisteredPlayer(player) {
-editingPlayerName = player.name;
+  editingPlayerName = player.name;
 
-document.getElementById('registeredPlayerName').value = player.name;
+  document.getElementById('registeredPlayerName').value = player.name;
 
-document.querySelector('#registeredPlayerName')
-  .parentElement.querySelector('button').textContent = 'WIJZIGINGEN OPSLAAN';
+  document.querySelector('#registeredPlayerName')
+    .parentElement.querySelector('button').textContent = 'WIJZIGINGEN OPSLAAN';
 
   const countrySelect =
     document.getElementById('registeredPlayerCountry');
@@ -871,6 +878,7 @@ document.querySelector('#registeredPlayerName')
     behavior: 'smooth'
   });
 }
+
 function removeRegisteredPlayer(player) {
   if (!confirm(
     'Weet je zeker dat je ' + player.name + ' wilt verwijderen uit het spelersregister?'
@@ -897,6 +905,7 @@ function removeRegisteredPlayer(player) {
     })
     .deletePlayer(player.name, adminCode);
 }
+
 
 // ==========================================
 // SPELER OPSLAAN
@@ -987,7 +996,6 @@ function populatePlayerSelects() {
 
     const players = [...registeredPlayers];
 
-    // Bestaande naam toevoegen als die nog niet in de lijst staat
     if (
       previousValue &&
       !players.some(p =>
@@ -1252,7 +1260,7 @@ function addMatch() {
 
 
 // ==========================================
-// WEDSTRIJDEN LADEN
+// RONDE-TABS & FILTERING
 // ==========================================
 
 function renderRoundTabs(matches) {
@@ -1315,6 +1323,11 @@ function filterMatchesByRound() {
   upcomingEmpty.style.display = upcomingCount === 0 ? 'block' : 'none';
   playedEmpty.style.display = playedCount === 0 ? 'block' : 'none';
 }
+
+
+// ==========================================
+// WEDSTRIJDEN LADEN
+// ==========================================
 
 function loadMatches() {
   const list = document.getElementById('matchList');
@@ -1421,7 +1434,10 @@ function loadMatches() {
           let currentExists = false;
 
           registeredPlayers.forEach(function(player) {
-            select.appendChild(createOption(player.name, player.name));
+            select.appendChild(
+              createOption(player.name, player.name)
+            );
+
             if (player.name === currentName) {
               currentExists = true;
             }
@@ -1429,20 +1445,34 @@ function loadMatches() {
 
           if (currentName && !currentExists) {
             select.appendChild(
-              createOption(currentName, currentName + ' (niet geregistreerd)')
+              createOption(
+                currentName,
+                currentName + ' (niet geregistreerd)'
+              )
             );
           }
 
           select.value = currentName;
         }
 
-        fillEditPlayerSelect(editPlayer1, match.player1, 'Kies speler 1');
-        fillEditPlayerSelect(editPlayer2, match.player2, 'Kies speler 2');
+        fillEditPlayerSelect(
+          editPlayer1,
+          match.player1,
+          'Kies speler 1'
+        );
+
+        fillEditPlayerSelect(
+          editPlayer2,
+          match.player2,
+          'Kies speler 2'
+        );
 
         const editRound = document.createElement('select');
+
         ROUNDS.forEach(function(roundName) {
           editRound.appendChild(createOption(roundName, roundName));
         });
+
         editRound.value = match.round || 'Ronde 1';
 
         const editDate = document.createElement('input');
@@ -1574,7 +1604,12 @@ function loadMatches() {
               alert(error.message);
               save.disabled = false;
             })
-            .setMatchResult(match.id, input1.value, input2.value, adminCode);
+            .setMatchResult(
+              match.id,
+              input1.value,
+              input2.value,
+              adminCode
+            );
         };
 
         card.appendChild(save);
@@ -1647,317 +1682,6 @@ function loadMatches() {
       });
 
       filterMatchesByRound();
-    })
-    .withFailureHandler(function(error) {
-      list.textContent = error.message || 'Wedstrijden laden is mislukt.';
-    })
-    .getAdminMatches(adminCode);
-}
-
-      matches.forEach(function(match) {
-        const card = document.createElement('div');
-        card.className = 'match';
-
-        // SPELERS
-
-        const title = document.createElement('h3');
-        title.textContent = match.player1 + ' - ' + match.player2;
-        card.appendChild(title);
-
-        // RONDE
-
-        const round = document.createElement('div');
-        round.className = 'round-label';
-        round.textContent = match.round || 'Ronde 1';
-        card.appendChild(round);
-
-        // DATUM EN TIJD
-
-        const schedule = document.createElement('div');
-        schedule.className = 'round-label';
-
-        if (match.matchDate || match.matchTime) {
-          schedule.textContent =
-            (match.matchDate || 'Datum onbekend') +
-            ' om ' +
-            (match.matchTime || 'Tijd onbekend');
-
-          card.appendChild(schedule);
-        }
-
-        // STATUS
-
-        const status = document.createElement('div');
-        status.className = 'status';
-        status.textContent = match.status;
-        card.appendChild(status);
-
-        // WEDSTRIJD AANPASSEN
-
-        const editButton = document.createElement('button');
-        editButton.textContent = 'WEDSTRIJD AANPASSEN';
-        editButton.className = 'warning';
-
-        const editPanel = document.createElement('div');
-        editPanel.style.display = 'none';
-        editPanel.style.marginTop = '15px';
-
-        const editPlayer1 = document.createElement('select');
-        const editPlayer2 = document.createElement('select');
-
-        function fillEditPlayerSelect(select, currentName, placeholder) {
-          select.innerHTML = '';
-          select.appendChild(createOption('', placeholder));
-
-          let currentExists = false;
-
-          registeredPlayers.forEach(function(player) {
-            select.appendChild(
-              createOption(player.name, player.name)
-            );
-
-            if (player.name === currentName) {
-              currentExists = true;
-            }
-          });
-
-          if (currentName && !currentExists) {
-            select.appendChild(
-              createOption(
-                currentName,
-                currentName + ' (niet geregistreerd)'
-              )
-            );
-          }
-
-          select.value = currentName;
-        }
-
-        fillEditPlayerSelect(
-          editPlayer1,
-          match.player1,
-          'Kies speler 1'
-        );
-
-        fillEditPlayerSelect(
-          editPlayer2,
-          match.player2,
-          'Kies speler 2'
-        );
-
-        const editRound = document.createElement('select');
-
-        ROUNDS.forEach(function(roundName) {
-          const option = createOption(roundName, roundName);
-          editRound.appendChild(option);
-        });
-
-        editRound.value = match.round || 'Ronde 1';
-
-        const editDate = document.createElement('input');
-        editDate.type = 'date';
-        editDate.value = match.matchDate || '';
-
-        const editTime = document.createElement('input');
-        editTime.type = 'time';
-        editTime.value = match.matchTime || '';
-
-        const probabilityLabel1 = document.createElement('label');
-        probabilityLabel1.textContent =
-          'Winstkans volgens bookmakers – ' + match.player1 + ' (%)';
-
-        const editProbability1 = document.createElement('input');
-        editProbability1.type = 'number';
-        editProbability1.min = '0';
-        editProbability1.max = '100';
-        editProbability1.step = '0.1';
-        editProbability1.placeholder = 'Bijvoorbeeld 65';
-        editProbability1.value =
-          match.winProbability1 == null ? '' : match.winProbability1;
-
-        const probabilityLabel2 = document.createElement('label');
-        probabilityLabel2.textContent =
-          'Winstkans volgens bookmakers – ' + match.player2 + ' (%)';
-
-        const editProbability2 = document.createElement('input');
-        editProbability2.type = 'number';
-        editProbability2.min = '0';
-        editProbability2.max = '100';
-        editProbability2.step = '0.1';
-        editProbability2.placeholder = 'Bijvoorbeeld 35';
-        editProbability2.value =
-          match.winProbability2 == null ? '' : match.winProbability2;
-
-        editPlayer1.onchange = function() {
-          probabilityLabel1.textContent =
-            'Winstkans volgens bookmakers – ' +
-            (editPlayer1.value || 'speler 1') + ' (%)';
-        };
-
-        editPlayer2.onchange = function() {
-          probabilityLabel2.textContent =
-            'Winstkans volgens bookmakers – ' +
-            (editPlayer2.value || 'speler 2') + ' (%)';
-        };
-
-        const cancelEdit = document.createElement('button');
-        cancelEdit.textContent = 'BEWERKEN VERBERGEN';
-        cancelEdit.className = 'danger';
-
-        editPanel.appendChild(editPlayer1);
-        editPanel.appendChild(editPlayer2);
-        editPanel.appendChild(editRound);
-        editPanel.appendChild(editDate);
-        editPanel.appendChild(editTime);
-        editPanel.appendChild(probabilityLabel1);
-        editPanel.appendChild(editProbability1);
-        editPanel.appendChild(probabilityLabel2);
-        editPanel.appendChild(editProbability2);
-        editPanel.appendChild(cancelEdit);
-
-        pendingMatchEdits.push({
-          id: match.id,
-          player1: editPlayer1,
-          player2: editPlayer2,
-          round: editRound,
-          matchDate: editDate,
-          matchTime: editTime,
-          probability1: editProbability1,
-          probability2: editProbability2
-        });
-
-        editButton.onclick = function() {
-          editPanel.style.display =
-            editPanel.style.display === 'none' ? 'block' : 'none';
-        };
-
-        cancelEdit.onclick = function() {
-          editPanel.style.display = 'none';
-        };
-
-        card.appendChild(editButton);
-        card.appendChild(editPanel);
-
-        // UITSLAGVELDEN
-
-        const score = document.createElement('div');
-        score.className = 'score';
-
-        const input1 = document.createElement('input');
-        input1.type = 'number';
-        input1.min = '0';
-        input1.max = '20';
-        input1.step = '1';
-        input1.placeholder = match.player1 + ' sets';
-        input1.value = match.sets1 === '' ? '' : match.sets1;
-
-        const input2 = document.createElement('input');
-        input2.type = 'number';
-        input2.min = '0';
-        input2.max = '20';
-        input2.step = '1';
-        input2.placeholder = match.player2 + ' sets';
-        input2.value = match.sets2 === '' ? '' : match.sets2;
-
-        score.appendChild(input1);
-        score.appendChild(input2);
-        card.appendChild(score);
-
-        // UITSLAG OPSLAAN
-
-        const save = document.createElement('button');
-        save.textContent = 'UITSLAG OPSLAAN';
-
-        save.onclick = function() {
-          if (input1.value === '' || input2.value === '') {
-            alert('Vul beide setstanden in.');
-            return;
-          }
-
-          save.disabled = true;
-
-          google.script.run
-            .withSuccessHandler(function(result) {
-              alert(result.message);
-              loadMatches();
-            })
-            .withFailureHandler(function(error) {
-              alert(error.message);
-              save.disabled = false;
-            })
-            .setMatchResult(
-              match.id,
-              input1.value,
-              input2.value,
-              adminCode
-            );
-        };
-
-        card.appendChild(save);
-
-        // UITSLAG ONGEDAAN MAKEN
-
-        if (match.status === 'Gespeeld') {
-          const undo = document.createElement('button');
-          undo.textContent = 'UITSLAG ONGEDAAN MAKEN';
-          undo.className = 'warning';
-
-          undo.onclick = function() {
-            if (!confirm(
-              'Weet je zeker dat je deze uitslag ongedaan wilt maken? ' +
-              'De voorspellingen blijven bestaan, maar de punten worden nul.'
-            )) {
-              return;
-            }
-
-            undo.disabled = true;
-
-            google.script.run
-              .withSuccessHandler(function(result) {
-                alert(result.message);
-                loadMatches();
-              })
-              .withFailureHandler(function(error) {
-                alert(error.message);
-                undo.disabled = false;
-              })
-              .resetMatchResult(match.id, adminCode);
-          };
-
-          card.appendChild(undo);
-        }
-
-        // WEDSTRIJD VERWIJDEREN
-
-        const remove = document.createElement('button');
-        remove.textContent = 'WEDSTRIJD VERWIJDEREN';
-        remove.className = 'danger';
-
-        remove.onclick = function() {
-          if (!confirm(
-            'Weet je zeker dat je deze wedstrijd wilt verwijderen? ' +
-            'Alle voorspellingen voor deze wedstrijd worden ook verwijderd.'
-          )) {
-            return;
-          }
-
-          remove.disabled = true;
-
-          google.script.run
-            .withSuccessHandler(function(result) {
-              alert(result.message);
-              loadMatches();
-            })
-            .withFailureHandler(function(error) {
-              alert(error.message);
-              remove.disabled = false;
-            })
-            .deleteMatch(match.id, adminCode);
-        };
-
-        card.appendChild(remove);
-        list.appendChild(card);
-      });
     })
     .withFailureHandler(function(error) {
       list.textContent =
@@ -2040,7 +1764,6 @@ document.getElementById('player2').addEventListener(
   'change',
   updateProbabilityLabels
 );
-
 </script>
 
 </body>
