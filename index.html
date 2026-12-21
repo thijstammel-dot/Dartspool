@@ -1561,7 +1561,8 @@ const SETS_TO_WIN = {
   'Finale': 7
 };
 
-let currentPage = 'Ronde 1';
+const INITIAL_ROUND = '<?= initialRound ?>';
+let currentPage = ROUND_NAMES.includes(INITIAL_ROUND) ? INITIAL_ROUND : ROUND_NAMES[0];
 let currentMatch = null;
 let selectedScore = null;
 let matchesCache = [];
@@ -3698,6 +3699,7 @@ function restoreSavedSessionsWithTokens(callback) {
 
 function startApp() {
   loadDraftPredictions();
+  showPage(currentPage);
   if (INITIAL_URL_TOKEN) {
     google.script.run
       .withSuccessHandler(function(result) {
