@@ -1810,19 +1810,10 @@ function setActiveSession(poolId) {
 
 function updateActivePoolBar() {
   const bar = document.getElementById('activePoolBar');
-  const session = getSession();
-
-  if (!session) {
+  if (bar) {
     bar.classList.remove('visible');
     bar.textContent = '';
-    return;
   }
-
-  bar.textContent =
-    'Actieve poule: ' + (session.poolName || 'Mijn poule') +
-    ' · Speler: ' + session.playerName;
-
-  bar.classList.add('visible');
 }
 
 
