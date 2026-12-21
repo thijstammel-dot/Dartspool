@@ -407,7 +407,10 @@
         Registreer iedere darter één keer en koppel hem aan zijn land.
         De vlag wordt daarna automatisch bij deze speler gebruikt.
       </p>
-
+<button id="wikiSyncBtn" onclick="syncWikipediaNu()">
+  🔄 Wikipedia uitslagen ophalen
+</button>
+<p id="wikiSyncStatus" style="margin-top: 8px; font-size: 14px;"></p>
       <label>Naam van de speler</label>
       <input id="registeredPlayerName" placeholder="Bijvoorbeeld Luke Littler">
 
@@ -1764,6 +1767,31 @@ document.getElementById('player2').addEventListener(
   'change',
   updateProbabilityLabels
 );
+  async function syncWikipediaNu() {
+    const btn = document.getElementById('wikiSyncBtn');
+    const statusEl = document.getElementById('wikiSyncStatus');
+
+    btn.disabled = true;
+    btn.textContent = 'Bezig met ophalen...';
+    statusEl.textContent = '';
+
+    try {
+      const res = await fetch('JOUW_WEB_APP_URL?action=syncWikipedia');
+      const data = await res.json();
+
+      if (data.ok) {
+        statusEl.textContent = `Klaar! ${data.updated} wedstrijd(en) bijgewerkt.`;
+      } else {
+        statusEl.textContent = 'Er ging iets mis bij het ophalen.';
+      }
+    } catch (err) {
+      statusEl.textContent = 'Fout bij verbinden met Google Apps Script.';
+      console.error(err);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🔄 Wikipedia uitslagen ophalen';
+    }
+  }
 </script>
 
 </body>
