@@ -1561,8 +1561,20 @@ const SETS_TO_WIN = {
   'Finale': 7
 };
 
-const INITIAL_ROUND = '<?= initialRound ?>';
-let currentPage = ROUND_NAMES.includes(INITIAL_ROUND) ? INITIAL_ROUND : ROUND_NAMES[0];
+const SAVED_ROUND = localStorage.getItem('dartspoolCurrentRound');
+let currentPage = ROUND_NAMES.includes(SAVED_ROUND) ? SAVED_ROUND : null;
+
+function getActiveRoundFromMatches(matches) {
+  let activeRound = ROUND_NAMES[0];
+  for (const r of ROUND_NAMES) {
+    if (matches.some(m => m.round === r && String(m.status).trim() !== 'Gespeeld')) {
+      activeRound = r;
+      break;
+    }
+    activeRound = r;
+  }
+  return activeRound;
+}
 let currentMatch = null;
 let selectedScore = null;
 let matchesCache = [];
@@ -2043,7 +2055,13 @@ let initialRoundSelected = false;
 function loadMatches() {
   google.script.run
     .withSuccessHandler(function(matches) {
-      matchesCache = matches || [];
+    matchesCache = matches || [];
+const detectedRound = getActiveRoundFromMatches(matchesCache);
+localStorage.setItem('dartspoolCurrentRound', detectedRound);
+if (!currentPage) {
+  currentPage = detectedRound;
+  showPage(currentPage);
+}
 
       if (!initialRoundSelected && ROUND_NAMES.includes(currentPage)) {
         initialRoundSelected = true;
@@ -3699,7 +3717,14 @@ function restoreSavedSessionsWithTokens(callback) {
 
 function startApp() {
   loadDraftPredictions();
-  showPage(currentPage);
+  if (currentPage) {
+    showPage(currentPage);
+  } else {
+    const matchListEl = document.getElementById('roundMatchList');
+    if (matchListEl) {
+      matchListEl.textContent = 'Huidige ronde laden...';
+    }
+  }
   if (INITIAL_URL_TOKEN) {
     google.script.run
       .withSuccessHandler(function(result) {
