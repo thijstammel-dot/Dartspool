@@ -2575,30 +2575,19 @@ function renderRound(round) {
       card.appendChild(createOutcomeLabel('none', true, false));
     }
 
-    const button = document.createElement('button');
-
     if (!session || !session.playerId) {
+      const button = document.createElement('button');
       button.textContent = 'DEELNEMEN OM TE VOORSPELLEN';
       button.onclick = () => showPage('poules');
-    } else if (hasSavedPrediction &&
-      (played || match.roundOpen === false)) {
-      button.textContent = 'BEKIJK VOORSPELLING';
-      button.onclick = () => openPrediction(match.id, true);
-    } else if (played) {
-      button.textContent = 'WEDSTRIJD GESPEELD';
-      button.disabled = true;
-    } else if (match.roundOpen === false) {
-      button.textContent = 'RONDE GESLOTEN';
-      button.disabled = true;
-    } else {
+      card.appendChild(button);
+    } else if (!played && match.roundOpen !== false) {
+      const button = document.createElement('button');
       button.textContent = (hasSavedPrediction || hasDraftPrediction)
         ? 'BEKIJK / AANPASSEN'
         : 'VOORSPEL WEDSTRIJD';
       button.onclick = () => openPrediction(match.id);
+      card.appendChild(button);
     }
-
-    card.appendChild(button);
-
     if (
       session &&
       session.playerId &&
