@@ -582,9 +582,81 @@ button:hover { background: #2cbd6d; }
 }
 
 /* KLASSEMENT */
+  .points-info {
+  background: #1b271f;
+  border: 1px solid #3b4b40;
+  border-radius: 12px;
+  margin-bottom: 18px;
+  overflow: hidden;
+}
+
+.points-info summary {
+  padding: 15px 18px;
+  color: #a4f0bf;
+  font-size: 18px;
+  font-weight: bold;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.points-info summary::-webkit-details-marker {
+  display: none;
+}
+
+.points-info summary::after {
+  content: '▾';
+  font-size: 20px;
+  color: #55d98b;
+  transition: transform 0.2s;
+}
+
+.points-info[open] summary::after {
+  transform: rotate(180deg);
+}
+
+.points-info-list {
+  border-top: 1px solid #344239;
+  padding: 12px 18px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.points-info-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 16px;
+  color: #ddd;
+  padding: 4px 0;
+  border-bottom: 1px solid #27332b;
+}
+
+.points-info-row:last-child {
+  border-bottom: none;
+}
+
+.points-info-row strong {
+  color: #55d98b;
+  white-space: nowrap;
+}
 
 #leaderboardPage > .card { flex: 1 0 auto; }
-
+<details class="points-info">
+  <summary>Puntenverdeling bekijken</summary>
+  <div class="points-info-list">
+    <div class="points-info-row"><strong>Ronde 1</strong> <span>Winnaar: 2 pt · Exact: 3 pt</span></div>
+    <div class="points-info-row"><strong>Ronde 2</strong> <span>Winnaar: 3 pt · Exact: 5 pt</span></div>
+    <div class="points-info-row"><strong>Ronde 3</strong> <span>Winnaar: 5 pt · Exact: 8 pt</span></div>
+    <div class="points-info-row"><strong>Ronde 4</strong> <span>Winnaar: 7 pt · Exact: 11 pt</span></div>
+    <div class="points-info-row"><strong>Kwartfinales</strong> <span>Winnaar: 10 pt · Exact: 16 pt</span></div>
+    <div class="points-info-row"><strong>Halve finales</strong> <span>Winnaar: 15 pt · Exact: 22 pt</span></div>
+    <div class="points-info-row"><strong>Finale</strong> <span>Winnaar: 25 pt · Exact: 35 pt</span></div>
+  </div>
+</details>
 .leaderboard-row {
   display: grid;
   grid-template-columns: 42px minmax(0, 1fr) auto;
