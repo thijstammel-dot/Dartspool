@@ -1459,9 +1459,9 @@ footer {
 
 #leaderboardPage .points-info-row {
   display: grid !important;
-  grid-template-columns: 155px 1fr 1fr !important;
+  grid-template-columns: 1fr auto auto !important;
   align-items: center !important;
-  gap: 12px !important;
+  column-gap: 28px !important;
   font-size: 22px !important;
   padding: 12px 0 !important;
   line-height: 1.4 !important;
@@ -1478,7 +1478,8 @@ footer {
 }
 
 #leaderboardPage .points-info-row span {
-  text-align: left !important;
+  text-align: right !important;
+  white-space: nowrap !important;
 }
 </style>
 </head>
