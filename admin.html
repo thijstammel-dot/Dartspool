@@ -305,7 +305,15 @@
       border: 1px dashed #344239;
       border-radius: 8px;
     }
+.admin-group-details {
+  margin-bottom: 14px;
+}
 
+.admin-group-details > summary {
+  cursor: pointer;
+  user-select: none;
+  padding: 10px 0;
+}
     @media(max-width: 600px) {
       header {
         padding: 15px;
@@ -1350,7 +1358,10 @@ function loadMatches() {
 
       renderRoundTabs(matches);
 
-      const upcomingTitle = document.createElement('h3');
+    const upcomingDetails = document.createElement('details');
+      upcomingDetails.className = 'admin-group-details';
+
+      const upcomingTitle = document.createElement('summary');
       upcomingTitle.id = 'upcomingMatchesTitle';
       upcomingTitle.className = 'match-group-title';
       upcomingTitle.textContent = 'Nog te spelen (0)';
@@ -1363,7 +1374,14 @@ function loadMatches() {
       upcomingEmpty.className = 'empty-group';
       upcomingEmpty.textContent = 'Geen nog te spelen wedstrijden in deze ronde.';
 
-      const playedTitle = document.createElement('h3');
+      upcomingDetails.appendChild(upcomingTitle);
+      upcomingDetails.appendChild(upcomingEmpty);
+      upcomingDetails.appendChild(upcomingContainer);
+
+      const playedDetails = document.createElement('details');
+      playedDetails.className = 'admin-group-details';
+
+      const playedTitle = document.createElement('summary');
       playedTitle.id = 'playedMatchesTitle';
       playedTitle.className = 'match-group-title';
       playedTitle.textContent = 'Gespeeld (0)';
@@ -1376,13 +1394,12 @@ function loadMatches() {
       playedEmpty.className = 'empty-group';
       playedEmpty.textContent = 'Nog geen gespeelde wedstrijden in deze ronde.';
 
-      list.appendChild(upcomingTitle);
-      list.appendChild(upcomingEmpty);
-      list.appendChild(upcomingContainer);
-      list.appendChild(playedTitle);
-      list.appendChild(playedEmpty);
-      list.appendChild(playedContainer);
+      playedDetails.appendChild(playedTitle);
+      playedDetails.appendChild(playedEmpty);
+      playedDetails.appendChild(playedContainer);
 
+      list.appendChild(upcomingDetails);
+      list.appendChild(playedDetails);
       matches.forEach(function(match) {
         const card = document.createElement('div');
         card.className = 'match';
