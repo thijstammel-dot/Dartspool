@@ -1413,6 +1413,55 @@ footer {
   .match-name { font-size: 23px; }
   .score-option { font-size: 21px; }
 }
+
+/* ==========================================
+   GROTER KLASSEMENT & PUNTENTABEL
+   ========================================== */
+
+.leaderboard-row {
+  padding: 18px 16px !important;
+  gap: 14px !important;
+}
+
+.leaderboard-rank {
+  font-size: 1.5rem !important;
+  min-width: 42px !important;
+}
+
+.leaderboard-name-button {
+  font-size: 1.35rem !important;
+  padding: 6px 0 !important;
+}
+
+.leaderboard-points {
+  font-size: 1.35rem !important;
+  font-weight: 700 !important;
+}
+
+#leaderboardPage details {
+  font-size: 1.2rem !important;
+  padding: 16px !important;
+  margin-bottom: 20px !important;
+}
+
+#leaderboardPage details summary {
+  font-size: 1.3rem !important;
+  font-weight: 700 !important;
+  padding: 8px 0 !important;
+  cursor: pointer;
+}
+
+#leaderboardPage details table {
+  width: 100% !important;
+  margin-top: 12px !important;
+  border-collapse: collapse !important;
+}
+
+#leaderboardPage details th,
+#leaderboardPage details td {
+  font-size: 1.2rem !important;
+  padding: 12px 10px !important;
+}
 </style>
 </head>
 
@@ -3895,57 +3944,7 @@ function getCurrentRound(matches) {
     }
   }
 
-  return ROUND_NAMES[ROUND_NAMES.length - 1];
-}
-  /* ==========================================
-   GROTER KLASSEMENT & PUNTENTABEL
-   ========================================== */
-
-/* Klassement-rijen */
-.leaderboard-row {
-  padding: 18px 16px !important;
-  gap: 14px !important;
-}
-
-.leaderboard-rank {
-  font-size: 1.5rem !important;
-  min-width: 42px !important;
-}
-
-.leaderboard-name-button {
-  font-size: 1.35rem !important;
-  padding: 6px 0 !important;
-}
-
-.leaderboard-points {
-  font-size: 1.35rem !important;
-  font-weight: 700 !important;
-}
-
-/* Uitklapbare puntentabel (<details>) op de klassement-pagina */
-#leaderboardPage details {
-  font-size: 1.2rem !important;
-  padding: 16px !important;
-  margin-bottom: 20px !important;
-}
-
-#leaderboardPage details summary {
-  font-size: 1.3rem !important;
-  font-weight: 700 !important;
-  padding: 8px 0 !important;
-  cursor: pointer;
-}
-
-#leaderboardPage details table {
-  width: 100% !important;
-  margin-top: 12px !important;
-  border-collapse: collapse !important;
-}
-
-#leaderboardPage details th,
-#leaderboardPage details td {
-  font-size: 1.2rem !important;
-  padding: 12px 10px !important;
+return ROUND_NAMES[ROUND_NAMES.length - 1];
 }
 </script>
 
