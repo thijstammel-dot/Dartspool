@@ -1616,6 +1616,8 @@ footer {
   const API_URL = 'https://script.google.com/macros/s/AKfycbwlOga9y4eXrJcSiGWNzFSz0yvusOqogoUSERDOcbhp3PJ2Xp45CE79_9JGpbbDNUpz/exec';
 
 // Brug zodat alle bestaande google.script.run-aanroepen automatisch via fetch() werken
+<script>
+// alle bestaande google.script.run-aanroepen automatisch via fetch() werken
 function makeScriptRunner(onSuccess, onFailure) {
   return new Proxy({}, {
     get(_, prop) {
@@ -1655,6 +1657,7 @@ window.google = {
     run: makeScriptRunner(null, null)
   }
 };
+
 const ROUND_NAMES = [
   'Ronde 1',
   'Ronde 2',
@@ -1689,6 +1692,7 @@ function getActiveRoundFromMatches(matches) {
   }
   return activeRound;
 }
+
 let currentMatch = null;
 let selectedScore = null;
 let matchesCache = [];
@@ -1702,7 +1706,7 @@ let selectedMatchForPredictions = null;
 let draftPredictions = {};
 let statisticsDataCache = null;
 let selectedStatsPlayerId = null;
-const matchPredictionsCache = {};  
+const matchPredictionsCache = {};
 
 const INITIAL_URL_TOKEN = new URLSearchParams(window.location.search).get('token') || '';
 let IN_MEMORY_SESSION = null;
@@ -2112,7 +2116,7 @@ function renderMyPools() {
     item.appendChild(info);
     item.appendChild(button);
 
-   if (isActive) {
+    if (isActive) {
       const tokenToCopy =
         session.sessionToken ||
         (activeSession && activeSession.sessionToken) ||
@@ -2170,13 +2174,14 @@ let initialRoundSelected = false;
 function loadMatches() {
   google.script.run
     .withSuccessHandler(function(matches) {
-    matchesCache = matches || [];
-const detectedRound = getActiveRoundFromMatches(matchesCache);
-localStorage.setItem('dartspoolCurrentRound', detectedRound);
-if (!currentPage) {
-  currentPage = detectedRound;
-  showPage(currentPage);
-}
+      matchesCache = matches || [];
+      const detectedRound = getActiveRoundFromMatches(matchesCache);
+      localStorage.setItem('dartspoolCurrentRound', detectedRound);
+
+      if (!currentPage) {
+        currentPage = detectedRound;
+        showPage(currentPage);
+      }
 
       if (!initialRoundSelected && ROUND_NAMES.includes(currentPage)) {
         initialRoundSelected = true;
@@ -2192,6 +2197,7 @@ if (!currentPage) {
     })
     .getMatches();
 }
+
 
 // EIGEN VOORSPELLINGEN LADEN
 
@@ -2232,7 +2238,6 @@ function loadPlayerMatches(callback) {
     })
     .getPlayerMatches(session.playerId);
 }
-
 
 
 // TIJDELIJKE VOORSPELLINGEN (NOG NIET NAAR DE SERVER OPGESLAGEN)
@@ -2408,7 +2413,6 @@ function renderRound(round) {
   const list = document.getElementById('roundMatchList');
   list.innerHTML = '';
 
-  // Eerst alle wedstrijden van de ronde ophalen.
   const allRoundMatches = matchesCache.filter(match =>
     (match.round || 'Ronde 1') === round
   );
@@ -2421,7 +2425,6 @@ function renderRound(round) {
 
   const session = getSession();
 
-  // Ronde-status blijft gebaseerd op ALLE wedstrijden.
   const roundIsOpen = allRoundMatches.every(match =>
     match.roundOpen !== false
   );
@@ -2442,7 +2445,6 @@ function renderRound(round) {
     list.appendChild(notice);
   }
 
-  // Puntentotaal blijft gebaseerd op de volledige ronde.
   if (session && session.playerId) {
     const summary = document.createElement('div');
     summary.className = 'round-points-summary';
@@ -2451,7 +2453,6 @@ function renderRound(round) {
     list.appendChild(summary);
   }
 
-  // Daarna pas filteren op gespeelde of nog te spelen wedstrijden.
   const matches = allRoundMatches.filter(match => {
     if (currentRoundFilter === 'played') {
       return match.status === 'Gespeeld';
@@ -2472,22 +2473,21 @@ function renderRound(round) {
     return;
   }
 
-  // Sorteer op datum en tijd, met wedstrijden zonder datum achteraan.
- matches.sort((a, b) => {
-  const dateA = String(a.matchDate || '9999-99-99');
-  const dateB = String(b.matchDate || '9999-99-99');
+  matches.sort((a, b) => {
+    const dateA = String(a.matchDate || '9999-99-99');
+    const dateB = String(b.matchDate || '9999-99-99');
 
-  const timeA = String(a.matchTime || '99:99');
-  const timeB = String(b.matchTime || '99:99');
+    const timeA = String(a.matchTime || '99:99');
+    const timeB = String(b.matchTime || '99:99');
 
-  const comparison =
-    dateA.localeCompare(dateB) ||
-    timeA.localeCompare(timeB);
+    const comparison =
+      dateA.localeCompare(dateB) ||
+      timeA.localeCompare(timeB);
 
-  return currentRoundFilter === 'played'
-    ? -comparison
-    : comparison;
-});
+    return currentRoundFilter === 'played'
+      ? -comparison
+      : comparison;
+  });
 
   matches.forEach(match => {
     const card = document.createElement('div');
@@ -2801,7 +2801,6 @@ document.getElementById('backToRound')
   });
 
 
-
 // STATISTIEKEN
 
 function loadStatistics() {
@@ -2844,10 +2843,7 @@ function renderStatistics() {
   renderStatisticsChart(data, chart);
   list.innerHTML = '';
 
-  const colors = ['#55d98b', '#64b5f6', '#ffca68', '#ce93d8', '#ff8a80',
-    '#80cbc4', '#b0bec5', '#f48fb1', '#aed581', '#ffb74d'];
-
-  data.players.forEach(function(player, index) {
+  data.players.forEach(function(player) {
     const row = document.createElement('div');
     row.className = 'statistics-player-row';
 
@@ -2910,10 +2906,14 @@ function renderStatisticsChart(data, container) {
   for (let tick = 0; tick <= 4; tick++) {
     const value = yMax * tick / 4;
     const y = top + plotHeight - (value / yMax) * plotHeight;
-    add('line', { x1: left, y1: y, x2: width-right, y2: y,
-      stroke: '#405047', 'stroke-width': 1 });
-    add('text', { x: left-10, y: y+5, fill: '#b8c9bd',
-      'font-size': 13, 'text-anchor': 'end' }, String(Math.round(value)));
+    add('line', {
+      x1: left, y1: y, x2: width - right, y2: y,
+      stroke: '#405047', 'stroke-width': 1
+    });
+    add('text', {
+      x: left - 10, y: y + 5, fill: '#b8c9bd',
+      'font-size': 13, 'text-anchor': 'end'
+    }, String(Math.round(value)));
   }
 
   const colors = ['#55d98b', '#64b5f6', '#ffca68', '#ce93d8', '#ff8a80',
@@ -2940,7 +2940,7 @@ function renderStatisticsChart(data, container) {
         'stroke-linejoin': 'round',
         opacity: player.playerId === selectedStatsPlayerId ? 1 : 0.85
       });
-      coords.forEach(function(point, index) {
+      coords.forEach(function(point) {
         add('circle', {
           cx: point[0], cy: point[1],
           r: player.playerId === selectedStatsPlayerId ? 4.5 : 3,
@@ -3226,9 +3226,9 @@ function openPlayerRounds(player) {
         list.appendChild(card);
       });
     })
-   .withFailureHandler(function(error) {
-      if (matchPredictionsCache[cacheKey]) return;
+    .withFailureHandler(function(error) {
       list.innerHTML = '';
+
       const message = document.createElement('div');
       message.className = 'message error';
       message.textContent =
@@ -3243,7 +3243,7 @@ function openPlayerRounds(player) {
 }
 
 
-// VOORSPELLINGEN VAN GESLOTEN RONDE
+// VOORSPELLINGEN VAN GESLOTEN RONDE (PER DEELNEMER)
 
 function openPlayerRoundPredictions(round) {
   const session = getSession();
@@ -3272,7 +3272,292 @@ function openPlayerRoundPredictions(round) {
     ' voor ' + round + '.';
 
   const list = document.getElementById('playerPredictionsList');
- const cacheKey = String(session.poolId) + '_' + String(matchId);
+  list.innerHTML = '';
+  list.textContent = 'Voorspellingen laden...';
+
+  currentPage = 'playerPredictions';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  google.script.run
+    .withSuccessHandler(function(result) {
+      if (currentPage !== 'playerPredictions') return;
+
+      list.innerHTML = '';
+
+      if (!result || !Array.isArray(result.matches)) {
+        list.textContent = 'Er konden geen voorspellingen worden opgehaald.';
+        return;
+      }
+
+      if (result.roundPoints !== undefined && result.roundPoints !== null) {
+        const summary = document.createElement('div');
+        summary.className = 'round-points-summary';
+        summary.textContent =
+          'Totaal in ' + round + ': ' + Number(result.roundPoints || 0) + ' punten';
+        list.appendChild(summary);
+      }
+
+      if (result.matches.length === 0) {
+        const empty = document.createElement('div');
+        empty.className = 'empty';
+        empty.textContent = 'Geen wedstrijden gevonden in deze ronde.';
+        list.appendChild(empty);
+        return;
+      }
+
+      result.matches.forEach(function(item) {
+        const card = document.createElement('div');
+        card.className = 'other-prediction-card';
+
+        const played = item.status === 'Gespeeld';
+        const hasSavedPrediction = !!item.hasPrediction;
+
+        card.classList.add(
+          getOutcomeClass(item.outcome, played, hasSavedPrediction)
+        );
+
+        const matchTitle = document.createElement('div');
+        matchTitle.className = 'other-prediction-match';
+        setMatchNameWithFlags(matchTitle, item);
+        card.appendChild(matchTitle);
+
+        if (played) {
+          const official = document.createElement('div');
+          official.className = 'other-prediction-winner';
+          official.textContent =
+            'Officiële uitslag: ' + item.sets1 + ' – ' + item.sets2;
+          card.appendChild(official);
+        }
+
+        if (hasSavedPrediction) {
+          const score = document.createElement('div');
+          score.className = 'other-prediction-score';
+          score.textContent =
+            'Voorspelling: ' + item.predictedSets1 + ' – ' + item.predictedSets2;
+          card.appendChild(score);
+
+          if (item.predictedWinner) {
+            const winner = document.createElement('div');
+            winner.className = 'other-prediction-winner';
+            winner.textContent = 'Verwachte winnaar: ' + item.predictedWinner;
+            card.appendChild(winner);
+          }
+        } else {
+          const empty = document.createElement('div');
+          empty.className = 'other-prediction-empty';
+          empty.textContent = 'Geen voorspelling ingevuld.';
+          card.appendChild(empty);
+        }
+
+        if (played) {
+          card.appendChild(createOutcomeLabel(
+            item.outcome,
+            true,
+            hasSavedPrediction
+          ));
+
+          const points = document.createElement('div');
+          points.className = 'match-points';
+          points.textContent = '+' + Number(item.points || 0) + ' punten';
+          card.appendChild(points);
+        } else {
+          card.appendChild(createOutcomeLabel(
+            item.outcome,
+            false,
+            hasSavedPrediction
+          ));
+        }
+
+        list.appendChild(card);
+      });
+    })
+    .withFailureHandler(function(error) {
+      list.innerHTML = '';
+
+      const message = document.createElement('div');
+      message.className = 'message error';
+      message.textContent =
+        error.message ||
+        'De voorspellingen konden niet worden opgehaald.';
+
+      list.appendChild(message);
+    })
+    .getPlayerRoundPredictions(
+      session.playerId,
+      selectedLeaderboardPlayer.playerId,
+      round
+    );
+}
+
+
+// VOORSPELLINGEN VAN IEDEREEN BIJ ÉÉN WEDSTRIJD
+
+function renderMatchPredictions_(result, list) {
+  list.innerHTML = '';
+
+  if (!result || !Array.isArray(result.predictions)) {
+    list.textContent = 'Er konden geen voorspellingen worden opgehaald.';
+    return;
+  }
+
+  if (result.roundOpen === true) {
+    list.textContent =
+      'Deze ronde is nog open. De voorspellingen zijn daarom verborgen.';
+    return;
+  }
+
+  if (result.status === 'Gespeeld') {
+    const official = document.createElement('div');
+    official.className = 'round-points-summary';
+    official.textContent =
+      'Officiële uitslag: ' + result.sets1 + ' – ' + result.sets2;
+    list.appendChild(official);
+  }
+
+  if (result.predictions.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.textContent = 'Er zijn nog geen deelnemers of voorspellingen.';
+    list.appendChild(empty);
+    return;
+  }
+
+  result.predictions.forEach(function(item) {
+    const card = document.createElement('div');
+    card.className = 'other-prediction-card';
+
+    const played = result.status === 'Gespeeld';
+    const hasSavedPrediction = !!item.hasPrediction;
+
+    card.classList.add(
+      getOutcomeClass(item.outcome, played, hasSavedPrediction)
+    );
+
+    const name = document.createElement('div');
+    name.className = 'other-prediction-match';
+    name.textContent = item.playerName || item.name || 'Deelnemer';
+    card.appendChild(name);
+
+    if (hasSavedPrediction) {
+      const score = document.createElement('div');
+      score.className = 'other-prediction-score';
+      score.textContent =
+        'Voorspelling: ' +
+        item.predictedSets1 + ' – ' +
+        item.predictedSets2;
+      card.appendChild(score);
+
+      if (item.predictedWinner) {
+        const winner = document.createElement('div');
+        winner.className = 'other-prediction-winner';
+        winner.textContent =
+          'Verwachte winnaar: ' + item.predictedWinner;
+        card.appendChild(winner);
+      }
+    } else {
+      const empty = document.createElement('div');
+      empty.className = 'other-prediction-empty';
+      empty.textContent = 'Geen voorspelling ingevuld.';
+      card.appendChild(empty);
+    }
+
+    if (played) {
+      card.appendChild(createOutcomeLabel(
+        item.outcome,
+        true,
+        hasSavedPrediction
+      ));
+
+      const points = document.createElement('div');
+      points.className = 'match-points';
+      points.textContent =
+        '+' + Number(item.points || 0) + ' punten';
+      card.appendChild(points);
+    } else {
+      card.appendChild(createOutcomeLabel(
+        item.outcome,
+        false,
+        hasSavedPrediction
+      ));
+    }
+
+    list.appendChild(card);
+  });
+
+  // WINKANSEN TONEN
+  if (
+    result.winProbability1 !== null &&
+    result.winProbability1 !== undefined &&
+    result.winProbability2 !== null &&
+    result.winProbability2 !== undefined
+  ) {
+    const probability = document.createElement('div');
+    probability.className = 'round-points-summary';
+
+    const title = document.createElement('div');
+    title.textContent = 'Winkans volgens bookmakers';
+    title.style.marginBottom = '12px';
+    probability.appendChild(title);
+
+    const player1 = document.createElement('div');
+    player1.textContent =
+      result.player1 + ': ' + result.winProbability1 + '%';
+    player1.style.marginBottom = '8px';
+    probability.appendChild(player1);
+
+    const player2 = document.createElement('div');
+    player2.textContent =
+      result.player2 + ': ' + result.winProbability2 + '%';
+    probability.appendChild(player2);
+
+    list.appendChild(probability);
+  }
+}
+
+function openMatchPredictions(matchId) {
+  const session = getSession();
+
+  if (!session || !session.playerId) {
+    showPage('poules');
+    return;
+  }
+
+  const match = matchesCache.find(item =>
+    String(item.id) === String(matchId)
+  );
+
+  if (!match) {
+    alert('Deze wedstrijd kon niet worden gevonden.');
+    return;
+  }
+
+  if (match.roundOpen !== false) {
+    alert('De voorspellingen zijn pas zichtbaar nadat de hele ronde is gesloten.');
+    return;
+  }
+
+  selectedMatchForPredictions = match;
+  currentPage = 'matchPredictions';
+
+  hideAllPages();
+  document.getElementById('matchPredictionsPage').classList.remove('hidden');
+  setNavigationActive('matchPredictions');
+
+  setMatchNameWithFlags(
+    document.getElementById('matchPredictionsTitle'),
+    match
+  );
+
+  const intro = document.getElementById('matchPredictionsIntro');
+  intro.textContent =
+    match.round + ' · Officiële uitslag: ' +
+    (match.status === 'Gespeeld'
+      ? match.sets1 + ' – ' + match.sets2
+      : 'Nog niet gespeeld');
+
+  const list = document.getElementById('matchPredictionsList');
+  const cacheKey = String(session.poolId) + '_' + String(matchId);
+
   if (matchPredictionsCache[cacheKey]) {
     renderMatchPredictions_(matchPredictionsCache[cacheKey], list);
   } else {
@@ -3280,16 +3565,16 @@ function openPlayerRoundPredictions(round) {
     list.textContent = 'Voorspellingen laden...';
   }
 
-  currentPage = 'playerPredictions';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   google.script.run
-.withSuccessHandler(function(result) {
-matchPredictionsCache[cacheKey] = result;
+    .withSuccessHandler(function(result) {
+      matchPredictionsCache[cacheKey] = result;
       if (currentPage !== 'matchPredictions') return;
       renderMatchPredictions_(result, list);
     })
     .withFailureHandler(function(error) {
+      if (matchPredictionsCache[cacheKey]) return;
       list.innerHTML = '';
 
       const message = document.createElement('div');
@@ -3608,6 +3893,7 @@ function startApp() {
 }
 
 startApp();
+
 function getCurrentRound(matches) {
   if (!Array.isArray(matches) || matches.length === 0) {
     return ROUND_NAMES[0];
