@@ -1458,17 +1458,27 @@ footer {
 }
 
 #leaderboardPage .points-info-row {
-  display: flex !important;
-  justify-content: space-between !important;
+  display: grid !important;
+  grid-template-columns: 155px 1fr 1fr !important;
   align-items: center !important;
   gap: 12px !important;
   font-size: 22px !important;
   padding: 12px 0 !important;
   line-height: 1.4 !important;
+  border-bottom: 1px solid #303b33 !important;
+}
+
+#leaderboardPage .points-info-row:last-child {
+  border-bottom: none !important;
 }
 
 #leaderboardPage .points-info-row strong {
   font-size: 22px !important;
+  text-align: left !important;
+}
+
+#leaderboardPage .points-info-row span {
+  text-align: left !important;
 }
 </style>
 </head>
@@ -1541,13 +1551,13 @@ footer {
     <details class="points-info">
       <summary>Puntenverdeling bekijken</summary>
       <div class="points-info-list">
-        <div class="points-info-row"><strong>Ronde 1</strong> <span>Winnaar: 2 pt · Exact: 3 pt</span></div>
-        <div class="points-info-row"><strong>Ronde 2</strong> <span>Winnaar: 3 pt · Exact: 5 pt</span></div>
-        <div class="points-info-row"><strong>Ronde 3</strong> <span>Winnaar: 5 pt · Exact: 8 pt</span></div>
-        <div class="points-info-row"><strong>Ronde 4</strong> <span>Winnaar: 7 pt · Exact: 11 pt</span></div>
-        <div class="points-info-row"><strong>Kwartfinales</strong> <span>Winnaar: 10 pt · Exact: 16 pt</span></div>
-        <div class="points-info-row"><strong>Halve finales</strong> <span>Winnaar: 15 pt · Exact: 22 pt</span></div>
-        <div class="points-info-row"><strong>Finale</strong> <span>Winnaar: 25 pt · Exact: 35 pt</span></div>
+        <div class="points-info-row"><strong>Ronde 1</strong> <span>Winnaar: 2 pt</span> <span>Exact: 3 pt</span></div>
+        <div class="points-info-row"><strong>Ronde 2</strong> <span>Winnaar: 3 pt</span> <span>Exact: 5 pt</span></div>
+        <div class="points-info-row"><strong>Ronde 3</strong> <span>Winnaar: 5 pt</span> <span>Exact: 8 pt</span></div>
+        <div class="points-info-row"><strong>Ronde 4</strong> <span>Winnaar: 7 pt</span> <span>Exact: 11 pt</span></div>
+        <div class="points-info-row"><strong>Kwartfinales</strong> <span>Winnaar: 10 pt</span> <span>Exact: 16 pt</span></div>
+        <div class="points-info-row"><strong>Halve finales</strong> <span>Winnaar: 15 pt</span> <span>Exact: 22 pt</span></div>
+        <div class="points-info-row"><strong>Finale</strong> <span>Winnaar: 25 pt</span> <span>Exact: 35 pt</span></div>
       </div>
     </details>
     <div class="card">
