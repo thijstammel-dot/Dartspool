@@ -1702,6 +1702,7 @@ let selectedMatchForPredictions = null;
 let draftPredictions = {};
 let statisticsDataCache = null;
 let selectedStatsPlayerId = null;
+const matchPredictionsCache = {};  
 
 const INITIAL_URL_TOKEN = new URLSearchParams(window.location.search).get('token') || '';
 let IN_MEMORY_SESSION = null;
@@ -3225,9 +3226,9 @@ function openPlayerRounds(player) {
         list.appendChild(card);
       });
     })
-    .withFailureHandler(function(error) {
+   .withFailureHandler(function(error) {
+      if (matchPredictionsCache[cacheKey]) return;
       list.innerHTML = '';
-
       const message = document.createElement('div');
       message.className = 'message error';
       message.textContent =
@@ -3271,17 +3272,23 @@ function openPlayerRoundPredictions(round) {
     ' voor ' + round + '.';
 
   const list = document.getElementById('playerPredictionsList');
-  list.innerHTML = '';
-  list.textContent = 'Voorspellingen laden...';
+ const cacheKey = String(session.poolId) + '_' + String(matchId);
+  if (matchPredictionsCache[cacheKey]) {
+    renderMatchPredictions_(matchPredictionsCache[cacheKey], list);
+  } else {
+    list.innerHTML = '';
+    list.textContent = 'Voorspellingen laden...';
+  }
 
   currentPage = 'playerPredictions';
   window.scrollTo({ top: 0, behavior: 'smooth' });
 
   google.script.run
-    .withSuccessHandler(function(result) {
-      if (currentPage !== 'playerPredictions') return;
-
-      list.innerHTML = '';
+.withSuccessHandler(function(result) {
+      matchPredictionsCache[cacheKey] = result;
+      if (currentPage !== 'matchPredictions') return;
+      renderMatchPredictions_(result, list);
+    })
 
       if (!result || !Array.isArray(result.matches)) {
         list.textContent = 'Er konden geen voorspellingen worden opgehaald.';
