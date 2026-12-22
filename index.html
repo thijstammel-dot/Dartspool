@@ -2654,14 +2654,13 @@ function renderRound(round) {
       button.onclick = () => openPrediction(match.id);
       card.appendChild(button);
     }
-    if (
+  if (
       session &&
       session.playerId &&
       match.roundOpen === false
     ) {
       const viewButton = document.createElement('button');
       viewButton.type = 'button';
-      viewButton.className = 'secondary-button';
       viewButton.textContent = 'BEKIJK VOORSPELLINGEN VAN IEDEREEN';
       viewButton.addEventListener('click', function() {
         openMatchPredictions(match.id);
