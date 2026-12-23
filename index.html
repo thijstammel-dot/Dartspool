@@ -3504,12 +3504,8 @@ function openMatchPredictions(matchId) {
     match
   );
 
-  const intro = document.getElementById('matchPredictionsIntro');
-  intro.textContent =
-    match.round + ' · Officiële uitslag: ' +
-    (match.status === 'Gespeeld'
-      ? match.sets1 + ' – ' + match.sets2
-      : 'Nog niet gespeeld');
+const intro = document.getElementById('matchPredictionsIntro');
+  intro.textContent = match.round;
 
   const list = document.getElementById('matchPredictionsList');
   const cacheKey = String(session.poolId) + '_' + String(matchId);
