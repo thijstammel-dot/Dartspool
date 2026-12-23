@@ -1514,6 +1514,20 @@ footer {
   text-align: center;
   cursor: pointer;
 }
+  .round-filter-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.round-filter-buttons button {
+  margin: 0;
+  padding: 10px 14px;
+  min-height: 44px;
+  font-size: 16px;
+  width: auto;
+}
 </style>
 </head>
 
@@ -1552,15 +1566,7 @@ footer {
 
   <section id="roundPage">
     <h2 class="section-title" id="roundTitle">Ronde 1</h2>
-
-    <div class="round-filter-buttons" id="roundFilterButtons">
-      <button type="button" data-round-filter="upcoming" class="active">
-        Nog te spelen wedstrijden
-      </button>
-      <button type="button" data-round-filter="played">
-        Gespeelde wedstrijden
-      </button>
-    </div>
+<div class="round-filter-buttons" id="roundFilterButtons"></div>
 
     <div id="roundMatchList">Wedstrijden laden...</div>
   </section>
@@ -1816,7 +1822,89 @@ const matchPredictionsCache = {};
 const INITIAL_URL_TOKEN = new URLSearchParams(window.location.search).get('token') || '';
 let IN_MEMORY_SESSION = null;
 
+let selectedRoundDate = null;
 
+function getTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getMatchIsoDate(match) {
+  // Pakt de datum uit het meest waarschijnlijke veld
+  const raw = match.date || match.matchDate || match.playDate || match.speeldatum || '';
+  const matchIso = String(raw).match(/\d{4}-\d{2}-\d{2}/);
+  return matchIso ? matchIso[0] : '';
+}
+let selectedRoundDate = null;
+
+function getTodayIso() {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, '0');
+  const d = String(now.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function getMatchIsoDate(match) {
+  const raw = match.date || match.matchDate || match.playDate || match.speeldatum || '';
+  const matchIso = String(raw).match(/\d{4}-\d{2}-\d{2}/);
+  return matchIso ? matchIso[0] : '';
+}
+function formatDayButtonLabel(isoDate) {
+  const [y, m, d] = isoDate.split('-').map(Number);
+  const dt = new Date(y, m - 1, d);
+  const dayNames = ['zo', 'ma', 'di', 'wo', 'do', 'vr', 'za'];
+  return `${dayNames[dt.getDay()]} ${String(d).padStart(2, '0')}-${String(m).padStart(2, '0')}`;
+}
+
+function renderRoundDayButtons(roundMatches, onSelectDate) {
+  const container = document.getElementById('roundFilterButtons');
+  if (!container) return [];
+
+  // Alle unieke datums in deze ronde, gesorteerd van oud naar nieuw
+  const dates = [...new Set(roundMatches.map(getMatchIsoDate).filter(Boolean))].sort();
+  container.innerHTML = '';
+
+  if (dates.length === 0) {
+    selectedRoundDate = null;
+    return dates;
+  }
+
+  // Automatisch vandaag kiezen, anders de eerstkomende dag, anders de laatste dag
+  if (!selectedRoundDate || !dates.includes(selectedRoundDate)) {
+    const today = getTodayIso();
+    if (dates.includes(today)) {
+      selectedRoundDate = today;
+    } else {
+      const nextUpcoming = dates.find(d => d > today);
+      selectedRoundDate = nextUpcoming || dates[dates.length - 1];
+    }
+  }
+
+  const today = getTodayIso();
+  dates.forEach(isoDate => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.dataset.roundDate = isoDate;
+    btn.textContent = isoDate === today ? `Vandaag (${formatDayButtonLabel(isoDate)})` : formatDayButtonLabel(isoDate);
+    if (isoDate === selectedRoundDate) {
+      btn.classList.add('active');
+    }
+    btn.addEventListener('click', function() {
+      selectedRoundDate = isoDate;
+      container.querySelectorAll('button').forEach(b => {
+        b.classList.toggle('active', b.dataset.roundDate === isoDate);
+      });
+      onSelectDate(isoDate);
+    });
+    container.appendChild(btn);
+  });
+
+  return dates;
+}
 // LANDENVLAGGEN BIJ DARTERS
 
 function appendPlayerWithFlag(container, playerName, countryCode, countryName) {
@@ -2100,7 +2188,8 @@ function showPage(page) {
   hideAllPages();
   setNavigationActive(page);
 
-  if (ROUND_NAMES.includes(page)) {
+if (ROUND_NAMES.includes(page)) {
+    selectedRoundDate = null;
     document.getElementById('roundPage').classList.remove('hidden');
     document.getElementById('roundTitle').textContent = page;
     loadMatches();
@@ -2522,7 +2611,9 @@ function renderRound(round) {
     (match.round || 'Ronde 1') === round
   );
 
-  if (allRoundMatches.length === 0) {
+if (allRoundMatches.length === 0) {
+    const filterBar = document.getElementById('roundFilterButtons');
+    if (filterBar) filterBar.innerHTML = '';
     list.innerHTML =
       '<div class="card empty">Er zijn nog geen wedstrijden toegevoegd aan deze ronde.</div>';
     return;
@@ -2558,40 +2649,30 @@ function renderRound(round) {
     list.appendChild(summary);
   }
 
-  const matches = allRoundMatches.filter(match => {
-    if (currentRoundFilter === 'played') {
-      return match.status === 'Gespeeld';
-    }
-
-    return match.status !== 'Gespeeld';
+const availableDates = renderRoundDayButtons(allRoundMatches, function() {
+    renderRound(round);
   });
+
+  const matches = (availableDates.length > 0 && selectedRoundDate)
+    ? allRoundMatches.filter(match => getMatchIsoDate(match) === selectedRoundDate)
+    : allRoundMatches;
 
   if (matches.length === 0) {
     const empty = document.createElement('div');
     empty.className = 'empty';
-
-    empty.textContent = currentRoundFilter === 'played'
-      ? 'Er zijn nog geen gespeelde wedstrijden in deze ronde.'
-      : 'Er zijn geen wedstrijden meer te spelen in deze ronde.';
-
+    empty.textContent = 'Er zijn geen wedstrijden op deze dag in deze ronde.';
     list.appendChild(empty);
     return;
   }
 
-  matches.sort((a, b) => {
+matches.sort((a, b) => {
     const dateA = String(a.matchDate || '9999-99-99');
     const dateB = String(b.matchDate || '9999-99-99');
 
     const timeA = String(a.matchTime || '99:99');
     const timeB = String(b.matchTime || '99:99');
 
-    const comparison =
-      dateA.localeCompare(dateB) ||
-      timeA.localeCompare(timeB);
-
-    return currentRoundFilter === 'played'
-      ? -comparison
-      : comparison;
+    return dateA.localeCompare(dateB) || timeA.localeCompare(timeB);
   });
 
   matches.forEach(match => {
