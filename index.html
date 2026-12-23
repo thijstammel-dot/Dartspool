@@ -129,14 +129,14 @@ header {
 
 .active-pool-bar.visible { display: block; }
 
-/* NAVIGATIE (DOORLOPENDE SCHUIFBALK) */
+/* NAVIGATIE (DOORLOPENDE SCHUIFBALK - EXTRA GROOT) */
 
 nav {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 20px;
-  padding: 6px;
+  gap: 6px;
+  margin-top: 22px;
+  padding: 8px;
   background: #1a241e;
   border: 1px solid #33473b;
   border-radius: 999px;
@@ -151,14 +151,14 @@ nav::-webkit-scrollbar { display: none; }
 nav button {
   flex: 1 0 auto;
   width: auto;
-  min-height: 60px;
+  min-height: 78px;
   margin: 0;
-  padding: 14px 28px;
+  padding: 18px 34px;
   border-radius: 999px;
   border: none;
   background: transparent;
   color: #c8d6cd;
-  font-size: 20px;
+  font-size: 25px;
   font-weight: bold;
   white-space: nowrap;
   transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
@@ -374,9 +374,10 @@ input:focus, select:focus {
 }
 
 .match-schedule {
-  margin-top: 8px;
-  font-size: 14px;
-  color: #9cb0a3;
+  margin-top: 10px;
+  font-size: 18px;
+  font-weight: bold;
+  color: #b7f2cc;
 }
 
 /* LANDENVLAGGEN */
@@ -409,13 +410,13 @@ input:focus, select:focus {
 
 .match-status {
   flex-shrink: 0;
-  padding: 7px 14px;
+  padding: 10px 18px;
   border-radius: 999px;
   background: #141c17;
   border: 1px solid #35493d;
-  color: #dce8df;
-  font-size: 14px;
-  font-weight: 600;
+  color: #f4f9f5;
+  font-size: 22px;
+  font-weight: bold;
   white-space: nowrap;
   margin-top: 0;
 }
@@ -1204,7 +1205,7 @@ footer {
 .brand { font-size: 28px; }
   .brand img { width: 52px; height: 52px; }
   .section-title { font-size: 28px; }
-  nav button { min-height: 56px; padding: 12px 22px; font-size: 18px; }
+ nav button { min-height: 72px; padding: 16px 28px; font-size: 23px; }
   .match-card { padding: 18px; }
   .match-name {
     font-size: 20px;
@@ -2404,32 +2405,24 @@ function renderRound(round) {
     name.className = 'match-name';
     setMatchNameWithFlags(name, match);
 
-    const status = document.createElement('div');
+const status = document.createElement('div');
     status.className = 'match-status';
 
-    if (played) {
-      status.textContent = match.sets1 + ' – ' + match.sets2;
-    } else if (match.matchTime) {
+    if (match.matchTime) {
       status.textContent = match.matchTime;
     } else {
-      status.textContent = 'Nog niet gespeeld';
+      status.textContent = 'Tijd onbekend';
     }
 
     top.appendChild(name);
     top.appendChild(status);
     card.appendChild(top);
 
-    if (match.matchDate) {
-      const schedule = document.createElement('div');
-      schedule.className = 'match-schedule';
-
-      const parts = String(match.matchDate || '').split('-');
-      const date = parts.length === 3
-        ? parts[2] + '-' + parts[1] + '-' + parts[0]
-        : match.matchDate;
-
-      schedule.textContent = '📅 ' + date + (played && match.matchTime ? ' · ' + match.matchTime : '');
-      card.appendChild(schedule);
+    if (played) {
+      const resultLine = document.createElement('div');
+      resultLine.className = 'match-schedule';
+      resultLine.textContent = 'Uitslag: ' + match.sets1 + ' – ' + match.sets2;
+      card.appendChild(resultLine);
     }
 
     // Eigen voorspelling direct onder de wedstrijd
