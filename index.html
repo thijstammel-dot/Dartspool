@@ -1481,6 +1481,32 @@ footer {
   text-align: left !important;
   white-space: nowrap !important;
 }
+  .chart-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 12px 0 10px;
+  flex-wrap: wrap;
+}
+.chart-nav button {
+  margin: 0;
+  padding: 10px 14px;
+  min-height: 44px;
+  font-size: 16px;
+  width: auto;
+}
+.chart-nav button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+#chartRangeLabel {
+  color: #dce8df;
+  font-weight: bold;
+  font-size: 16px;
+  text-align: center;
+  flex: 1 1 auto;
+}
 </style>
 </head>
 
@@ -1603,6 +1629,12 @@ footer {
     <div class="card">
       <h3>Puntenontwikkeling per dag</h3>
       <p class="muted">De lijnen tonen het totale aantal punten aan het einde van iedere speeldag. Iedere deelnemer heeft een eigen lijn.</p>
+      <div class="chart-nav" id="statisticsChartNav">
+        <button type="button" id="chartPrevButton">← Oudere dagen</button>
+        <span id="chartRangeLabel"></span>
+        <button type="button" id="chartNextButton">Nieuwere dagen →</button>
+      </div>
+      <div id="statisticsChart" class="statistics-chart">Statistieken laden...</div>
       <div id="statisticsChart" class="statistics-chart">Statistieken laden...</div>
     </div>
     <div class="card">
@@ -2924,25 +2956,79 @@ function renderStatistics() {
   }
 }
 
+
+let statsChartOffset = 0; // 0 = nieuwste 2 dagen, 1 = 2 dagen eerder, enz.
+const STATS_DAYS_PER_VIEW = 2;
+
 function renderStatisticsChart(data, container) {
   container.innerHTML = '';
 
+  const nav = document.getElementById('statisticsChartNav');
+  const prevBtn = document.getElementById('chartPrevButton');
+  const nextBtn = document.getElementById('chartNextButton');
+  const rangeLabel = document.getElementById('chartRangeLabel');
+
   if (!data.dates || data.dates.length === 0) {
+    if (nav) nav.style.display = 'none';
     container.textContent = 'Er zijn nog geen gespeelde wedstrijden met een speeldatum. De grafiek verschijnt zodra uitslagen zijn verwerkt.';
     return;
   }
 
+  const totalDates = data.dates.length;
+  const maxOffset = Math.max(0, Math.ceil(totalDates / STATS_DAYS_PER_VIEW) - 1);
+  if (statsChartOffset > maxOffset) statsChartOffset = maxOffset;
+  if (statsChartOffset < 0) statsChartOffset = 0;
+
+  // Bereken welke 2 dagen zichtbaar zijn (vanuit het einde gerekend)
+  const endIndex = totalDates - statsChartOffset * STATS_DAYS_PER_VIEW;
+  const startIndex = Math.max(0, endIndex - STATS_DAYS_PER_VIEW);
+  const visibleDates = data.dates.slice(startIndex, endIndex);
+
+  function formatDateLabel(dateStr) {
+    const parts = String(dateStr).split('-');
+    return parts.length === 3 ? parts[2] + '-' + parts[1] : dateStr;
+  }
+
+  if (nav) {
+    nav.style.display = totalDates > STATS_DAYS_PER_VIEW ? 'flex' : 'none';
+    rangeLabel.textContent =
+      visibleDates.length === 1
+        ? formatDateLabel(visibleDates[0])
+        : formatDateLabel(visibleDates[0]) + ' t/m ' + formatDateLabel(visibleDates[visibleDates.length - 1]);
+
+    prevBtn.disabled = startIndex === 0;
+    nextBtn.disabled = statsChartOffset === 0;
+
+    prevBtn.onclick = function() {
+      statsChartOffset = Math.min(maxOffset, statsChartOffset + 1);
+      renderStatisticsChart(data, container);
+    };
+    nextBtn.onclick = function() {
+      statsChartOffset = Math.max(0, statsChartOffset - 1);
+      renderStatisticsChart(data, container);
+    };
+  }
+
   const ns = 'http://www.w3.org/2000/svg';
-  const width = Math.max(620, data.dates.length * 82 + 100);
+  const width = 620;
   const height = 340;
   const left = 55, right = 18, top = 20, bottom = 65;
   const plotWidth = width - left - right;
   const plotHeight = height - top - bottom;
 
-  const maxPoints = Math.max(10, ...data.players.map(p =>
-    Math.max(0, ...((p.series || []).map(s => Number(s.totalPoints || 0))))
-  ));
-  const yMax = Math.ceil(maxPoints / 10) * 10;
+  // Y-as alleen schalen op de zichtbare 2 dagen voor betere leesbaarheid
+  const visibleValues = [];
+  data.players.forEach(p => {
+    const slice = (p.series || []).slice(startIndex, endIndex);
+    slice.forEach(s => visibleValues.push(Number(s.totalPoints || 0)));
+  });
+
+  const rawMin = visibleValues.length ? Math.min(...visibleValues) : 0;
+  const rawMax = visibleValues.length ? Math.max(...visibleValues) : 10;
+  const yMin = Math.max(0, Math.floor(rawMin / 5) * 5 - 5);
+  let yMax = Math.ceil(rawMax / 5) * 5 + 5;
+  if (yMax <= yMin) yMax = yMin + 10;
+  const ySpan = yMax - yMin;
 
   const svg = document.createElementNS(ns, 'svg');
   svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
@@ -2958,8 +3044,8 @@ function renderStatisticsChart(data, container) {
   }
 
   for (let tick = 0; tick <= 4; tick++) {
-    const value = yMax * tick / 4;
-    const y = top + plotHeight - (value / yMax) * plotHeight;
+    const value = yMin + (ySpan * tick / 4);
+    const y = top + plotHeight - ((value - yMin) / ySpan) * plotHeight;
     add('line', {
       x1: left, y1: y, x2: width - right, y2: y,
       stroke: '#405047', 'stroke-width': 1
@@ -2974,13 +3060,13 @@ function renderStatisticsChart(data, container) {
     '#80cbc4', '#b0bec5', '#f48fb1', '#aed581', '#ffb74d'];
 
   data.players.forEach(function(player, playerIndex) {
-    const values = player.series || [];
+    const values = (player.series || []).slice(startIndex, endIndex);
     const coords = values.map(function(point, index) {
-      const x = data.dates.length === 1
+      const x = visibleDates.length === 1
         ? left + plotWidth / 2
-        : left + (index / (data.dates.length - 1)) * plotWidth;
+        : left + (index / (visibleDates.length - 1)) * plotWidth;
       const y = top + plotHeight -
-        (Number(point.totalPoints || 0) / yMax) * plotHeight;
+        ((Number(point.totalPoints || 0) - yMin) / ySpan) * plotHeight;
       return [x, y];
     });
 
@@ -2997,23 +3083,21 @@ function renderStatisticsChart(data, container) {
       coords.forEach(function(point) {
         add('circle', {
           cx: point[0], cy: point[1],
-          r: player.playerId === selectedStatsPlayerId ? 4.5 : 3,
+          r: player.playerId === selectedStatsPlayerId ? 5.5 : 3.5,
           fill: colors[playerIndex % colors.length]
         });
       });
     }
   });
 
-  data.dates.forEach(function(date, index) {
-    const x = data.dates.length === 1
+  visibleDates.forEach(function(date, index) {
+    const x = visibleDates.length === 1
       ? left + plotWidth / 2
-      : left + (index / (data.dates.length - 1)) * plotWidth;
-    const parts = String(date).split('-');
-    const label = parts.length === 3 ? parts[2] + '-' + parts[1] : date;
+      : left + (index / (visibleDates.length - 1)) * plotWidth;
     add('text', {
       x: x, y: height - 27, fill: '#b8c9bd',
       'font-size': 13, 'text-anchor': 'middle'
-    }, label);
+    }, formatDateLabel(date));
   });
 
   container.appendChild(svg);
