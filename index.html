@@ -1501,34 +1501,61 @@ footer {
   cursor: default;
 }
 #chartViewSelect {
-  flex: 1 1 auto;
-  min-width: 170px;
-  min-height: 44px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  border: 1px solid #405047;
-  background: #1b241e;
-  color: #dce8df;
-  font-size: 16px;
+  width: 100%;
+  min-height: 54px;
+  padding: 12px 44px 12px 18px;
+  border-radius: 12px;
+  border: 2px solid #5a7564;
+  background-color: #27382e;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' viewBox='0 0 24 24' fill='none' stroke='%23dce8df' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 16px center;
+  background-size: 18px 18px;
+  color: #f0f6f2;
+  font-size: 17px;
   font-weight: bold;
   text-align: center;
+  text-align-last: center;
   cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+#chartViewSelect:hover,
+#chartViewSelect:focus {
+  background-color: #30473a;
+  border-color: #7da68c;
+  outline: none;
 }
 .round-filter-buttons {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  display: flex;
+  flex-wrap: nowrap;
   gap: 10px;
   width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 6px;
   margin: 14px 0 18px;
+  scrollbar-width: thin;
+  scrollbar-color: #465349 transparent;
 }
 
 .round-filter-buttons button {
+  flex: 1 0 auto;
+  min-width: 120px;
+  min-height: 82px;
   margin: 0;
-  width: 100%;
-  min-height: 58px;
-  padding: 14px 16px;
-  font-size: 20px;
+  padding: 18px 20px;
+  background: #27332b;
+  border: 1px solid #465349;
+  color: #ddd;
+  font-size: 18px;
   font-weight: bold;
+  line-height: 1.25;
+  white-space: nowrap;
+  border-radius: 11px;
   text-align: center;
 }
 </style>
@@ -1646,9 +1673,7 @@ footer {
       <h3>Puntenontwikkeling per dag</h3>
       <p class="muted">De lijnen tonen het totale aantal punten aan het einde van iedere speeldag. Iedere deelnemer heeft een eigen lijn.</p>
 <div class="chart-nav" id="statisticsChartNav">
-        <button type="button" id="chartPrevButton">← Ouder</button>
         <select id="chartViewSelect" aria-label="Kies periode"></select>
-        <button type="button" id="chartNextButton">Nieuwer →</button>
       </div>
       <div id="statisticsChart" class="statistics-chart">Statistieken laden...</div>
       <div id="statisticsChart" class="statistics-chart">Statistieken laden...</div>
@@ -3042,9 +3067,7 @@ const STATS_DAYS_PER_VIEW = 2;
 function renderStatisticsChart(data, container) {
   container.innerHTML = '';
 
-  const nav = document.getElementById('statisticsChartNav');
-  const prevBtn = document.getElementById('chartPrevButton');
-  const nextBtn = document.getElementById('chartNextButton');
+const nav = document.getElementById('statisticsChartNav');
   const viewSelect = document.getElementById('chartViewSelect');
 
   if (!data.dates || data.dates.length === 0) {
@@ -3117,20 +3140,7 @@ function renderStatisticsChart(data, container) {
       };
     }
 
-    prevBtn.disabled = statsShowAll || statsChartOffset >= maxOffset;
-    nextBtn.disabled = statsShowAll || statsChartOffset === 0;
 
-    prevBtn.onclick = function() {
-      statsShowAll = false;
-      statsChartOffset = Math.min(maxOffset, statsChartOffset + 1);
-      renderStatisticsChart(data, container);
-    };
-    nextBtn.onclick = function() {
-      statsShowAll = false;
-      statsChartOffset = Math.max(0, statsChartOffset - 1);
-      renderStatisticsChart(data, container);
-    };
-  }
 
   const ns = 'http://www.w3.org/2000/svg';
   const width = 620;
