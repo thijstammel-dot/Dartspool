@@ -2979,10 +2979,12 @@ function renderStatisticsChart(data, container) {
   if (statsChartOffset > maxOffset) statsChartOffset = maxOffset;
   if (statsChartOffset < 0) statsChartOffset = 0;
 
-  // Bereken welke 2 dagen zichtbaar zijn (vanuit het einde gerekend)
-  const endIndex = totalDates - statsChartOffset * STATS_DAYS_PER_VIEW;
+  // Bereken welke 2 dagen zichtbaar zijn (+1 punt ervoor als beginstand van dag 1)
+  const rawEnd = totalDates - statsChartOffset * STATS_DAYS_PER_VIEW;
+  const endIndex = Math.min(totalDates, Math.max(STATS_DAYS_PER_VIEW, rawEnd));
   const startIndex = Math.max(0, endIndex - STATS_DAYS_PER_VIEW);
-  const visibleDates = data.dates.slice(startIndex, endIndex);
+  const plotStartIndex = Math.max(0, startIndex - 1);
+  const visibleDates = data.dates.slice(plotStartIndex, endIndex);
 
   function formatDateLabel(dateStr) {
     const parts = String(dateStr).split('-');
@@ -3017,9 +3019,9 @@ function renderStatisticsChart(data, container) {
   const plotHeight = height - top - bottom;
 
   // Y-as alleen schalen op de zichtbare 2 dagen voor betere leesbaarheid
-  const visibleValues = [];
+ const visibleValues = [];
   data.players.forEach(p => {
-    const slice = (p.series || []).slice(startIndex, endIndex);
+    const slice = (p.series || []).slice(plotStartIndex, endIndex);
     slice.forEach(s => visibleValues.push(Number(s.totalPoints || 0)));
   });
 
@@ -3058,9 +3060,8 @@ function renderStatisticsChart(data, container) {
 
   const colors = ['#55d98b', '#64b5f6', '#ffca68', '#ce93d8', '#ff8a80',
     '#80cbc4', '#b0bec5', '#f48fb1', '#aed581', '#ffb74d'];
-
-  data.players.forEach(function(player, playerIndex) {
-    const values = (player.series || []).slice(startIndex, endIndex);
+data.players.forEach(function(player, playerIndex) {
+    const values = (player.series || []).slice(plotStartIndex, endIndex);
     const coords = values.map(function(point, index) {
       const x = visibleDates.length === 1
         ? left + plotWidth / 2
