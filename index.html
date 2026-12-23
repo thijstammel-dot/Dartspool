@@ -1838,7 +1838,6 @@ function getMatchIsoDate(match) {
   const matchIso = String(raw).match(/\d{4}-\d{2}-\d{2}/);
   return matchIso ? matchIso[0] : '';
 }
-let selectedRoundDate = null;
 
 function getTodayIso() {
   const now = new Date();
