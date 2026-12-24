@@ -1231,6 +1231,47 @@ footer {
   }
   .pool-item button { width: 100%; }
 }
+  /* RONDE-FILTERS IN KLASSEMENT */
+
+.leaderboard-round-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 18px;
+}
+
+.leaderboard-round-filters button {
+  flex: 0 0 auto;
+  min-height: 46px;
+  margin: 0;
+  padding: 10px 18px;
+  border-radius: 999px;
+  border: 1px solid #35473c;
+  background: #141c17;
+  color: #c8d6cd;
+  font-size: 16px;
+  font-weight: bold;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.leaderboard-round-filters button:hover {
+  background: #24332a;
+  border-color: #4f6b5a;
+}
+
+.leaderboard-round-filters button.active {
+  background: #246f46;
+  border: 2px solid #3ec27a;
+  color: #ffffff;
+  box-shadow: 0 0 12px rgba(62, 194, 122, 0.3);
+}
+
+.leaderboard-filter-info {
+  color: #9cb0a3;
+  font-size: 15px;
+  margin: -6px 0 14px;
+}
 </style>
 </head>
 
@@ -1306,7 +1347,8 @@ footer {
     <div class="card">
       <h3>De stand in jouw poule</h3>
       <p class="muted">De punten worden automatisch bijgewerkt na uitslagen.</p>
-      <p class="muted">Klik op een naam om de voorspellingen van die deelnemer te bekijken zodra een ronde gesloten is.</p>
+     <p class="muted">Klik op een naam om de voorspellingen van die deelnemer te bekijken zodra een ronde gesloten is.</p>
+      <div id="leaderboardRoundFilters" class="leaderboard-round-filters"></div>
       <div id="leaderboardList">Klassement laden...</div>
     </div>
   </section>
@@ -3034,13 +3076,142 @@ document.getElementById('showAllStatisticsButton')
   });
 
 
-// KLASSEMENT
+// KLASSEMENT (MET RONDE-FILTER)
+
+let selectedLeaderboardRounds = []; // leeg = alles (totaal)
+let leaderboardStatsCache = null;
+
+function renderLeaderboardRoundFilters() {
+  const container = document.getElementById('leaderboardRoundFilters');
+  if (!container) return;
+
+  container.innerHTML = '';
+
+  // Knop "Alles"
+  const allBtn = document.createElement('button');
+  allBtn.type = 'button';
+  allBtn.textContent = 'Alles';
+  if (selectedLeaderboardRounds.length === 0) {
+    allBtn.classList.add('active');
+  }
+  allBtn.addEventListener('click', function() {
+    selectedLeaderboardRounds = [];
+    renderLeaderboardRoundFilters();
+    renderFilteredLeaderboard();
+  });
+  container.appendChild(allBtn);
+
+  // Losse knoppen per ronde (meerdere tegelijk aan te klikken)
+  ROUND_NAMES.forEach(function(roundName) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = roundName;
+
+    if (selectedLeaderboardRounds.includes(roundName)) {
+      btn.classList.add('active');
+    }
+
+    btn.addEventListener('click', function() {
+      const idx = selectedLeaderboardRounds.indexOf(roundName);
+      if (idx >= 0) {
+        selectedLeaderboardRounds.splice(idx, 1);
+      } else {
+        selectedLeaderboardRounds.push(roundName);
+      }
+      renderLeaderboardRoundFilters();
+      renderFilteredLeaderboard();
+    });
+
+    container.appendChild(btn);
+  });
+}
+
+function renderFilteredLeaderboard() {
+  const list = document.getElementById('leaderboardList');
+  list.innerHTML = '';
+
+  if (!leaderboardStatsCache || !Array.isArray(leaderboardStatsCache.players) || leaderboardStatsCache.players.length === 0) {
+    list.textContent = 'Er zijn nog geen deelnemers.';
+    return;
+  }
+
+  const useAll = selectedLeaderboardRounds.length === 0;
+
+  // Subtiele regel om te laten zien welke rondes bij elkaar opgeteld worden
+  if (!useAll) {
+    const info = document.createElement('div');
+    info.className = 'leaderboard-filter-info';
+    info.textContent = 'Totaal van: ' + selectedLeaderboardRounds.join(' + ');
+    list.appendChild(info);
+  }
+
+  // Punten optellen voor de gekozen rondes (of totaal)
+  const rankedPlayers = leaderboardStatsCache.players.map(function(player) {
+    let totalPoints = 0;
+
+    if (useAll) {
+      totalPoints = Number(player.points || 0);
+    } else {
+      const rp = player.roundPoints || {};
+      selectedLeaderboardRounds.forEach(function(roundName) {
+        totalPoints += Number(rp[roundName] || 0);
+      });
+    }
+
+    return {
+      playerId: player.playerId,
+      name: player.name,
+      points: totalPoints
+    };
+  });
+
+  // Sorteren van hoog naar laag (bij gelijk aantal punten op alfabet)
+  rankedPlayers.sort(function(a, b) {
+    if (b.points !== a.points) return b.points - a.points;
+    return String(a.name || '').localeCompare(String(b.name || ''));
+  });
+
+  // Gedeelde plekken netjes nummeren (bijv. 1, 2, 2, 4)
+  rankedPlayers.forEach(function(player, index) {
+    if (index > 0 && player.points === rankedPlayers[index - 1].points) {
+      player.rank = rankedPlayers[index - 1].rank;
+    } else {
+      player.rank = index + 1;
+    }
+
+    const row = document.createElement('div');
+    row.className = 'leaderboard-row';
+
+    const rank = document.createElement('div');
+    rank.className = 'leaderboard-rank';
+    rank.textContent = player.rank + '.';
+
+    const name = document.createElement('button');
+    name.className = 'leaderboard-name-button';
+    name.type = 'button';
+    name.textContent = player.name;
+
+    name.addEventListener('click', function() {
+      openPlayerRounds(player);
+    });
+
+    const points = document.createElement('div');
+    points.className = 'leaderboard-points';
+    points.textContent = player.points + ' punten';
+
+    row.appendChild(rank);
+    row.appendChild(name);
+    row.appendChild(points);
+    list.appendChild(row);
+  });
+}
 
 function loadLeaderboard() {
   const list = document.getElementById('leaderboardList');
   const session = getSession();
 
   list.textContent = 'Klassement laden...';
+  renderLeaderboardRoundFilters();
 
   if (!session || !session.playerId) {
     list.textContent =
@@ -3049,49 +3220,17 @@ function loadLeaderboard() {
   }
 
   google.script.run
-    .withSuccessHandler(function(players) {
-      list.innerHTML = '';
-
-      if (!players || players.length === 0) {
-        list.textContent = 'Er zijn nog geen deelnemers.';
-        return;
-      }
-
-      players.forEach(function(player) {
-        const row = document.createElement('div');
-        row.className = 'leaderboard-row';
-
-        const rank = document.createElement('div');
-        rank.className = 'leaderboard-rank';
-        rank.textContent = player.rank + '.';
-
-        const name = document.createElement('button');
-        name.className = 'leaderboard-name-button';
-        name.type = 'button';
-        name.textContent = player.name;
-
-        name.addEventListener('click', function() {
-          openPlayerRounds(player);
-        });
-
-        const points = document.createElement('div');
-        points.className = 'leaderboard-points';
-        points.textContent = player.points + ' punten';
-
-        row.appendChild(rank);
-        row.appendChild(name);
-        row.appendChild(points);
-        list.appendChild(row);
-      });
+    .withSuccessHandler(function(data) {
+      leaderboardStatsCache = data || { players: [] };
+      statisticsDataCache = leaderboardStatsCache;
+      renderLeaderboardRoundFilters();
+      renderFilteredLeaderboard();
     })
     .withFailureHandler(function(error) {
       list.textContent = error.message;
     })
-    .getLeaderboard(session.playerId);
+    .getPoolStatistics(session.playerId);
 }
-
-
-// RONDEOVERZICHT VAN DEELNEMER
 
 function openPlayerRounds(player) {
   const session = getSession();
