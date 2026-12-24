@@ -1233,23 +1233,34 @@ footer {
 }
   /* RONDE-FILTERS IN KLASSEMENT */
 
+/* RONDE-FILTERS IN KLASSEMENT */
+
 .leaderboard-round-filters {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 18px;
+  flex-wrap: nowrap;
+  gap: 10px;
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 4px 2px 10px;
+  margin-bottom: 14px;
+}
+
+.leaderboard-round-filters::-webkit-scrollbar {
+  display: none;
 }
 
 .leaderboard-round-filters button {
-  flex: 0 0 auto;
-  min-height: 46px;
+  flex: 1 0 auto;
+  min-height: 60px;
   margin: 0;
-  padding: 10px 18px;
+  padding: 14px 22px;
   border-radius: 999px;
   border: 1px solid #35473c;
   background: #141c17;
   color: #c8d6cd;
-  font-size: 16px;
+  font-size: 18px;
   font-weight: bold;
   white-space: nowrap;
   transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
