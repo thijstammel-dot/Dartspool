@@ -1478,6 +1478,78 @@ footer {
   font-size: 13px;
   margin-top: 4px;
 }
+  /* Verberg WK-poule bovenbalk zodra je in Persoonlijke records zit */
+body.records-mode #navigation,
+body.records-mode .admin-link,
+body.records-mode #activePoolBar {
+  display: none !important;
+}
+  /* Verberg WK-poule bovenbalk zodra je in Persoonlijke records zit */
+body.records-mode #navigation,
+body.records-mode .admin-link,
+body.records-mode #activePoolBar {
+  display: none !important;
+}
+
+.side-menu-divider {
+  color: #9cb0a3;
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid #2a3a30;
+}
+
+.side-menu-players {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.side-menu-player-btn {
+  width: 100%;
+  text-align: left;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #2f4036;
+  background: #141c17;
+  color: #dce8df;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.side-menu-player-btn:hover {
+  background: #24332a;
+  border-color: #3ec27a;
+  color: #ffffff;
+}
+
+.records-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.record-edit-btn {
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1px solid #3ec27a;
+  background: #246f46;
+  color: #ffffff;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.record-edit-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 12px;
+}
 </style>
 </head>
 
@@ -1485,8 +1557,8 @@ footer {
 
 <header>
   <div class="top">
+<div class="top">
     <div class="brand">
-      <div class="brand">
       <button type="button" id="menuToggle" class="menu-toggle" aria-label="Menu openen">
         <span></span>
         <span></span>
@@ -1495,9 +1567,9 @@ footer {
       <img src="https://ucarecdn.com/02d42879-7e37-4da1-adcd-a2d5417df95f/-/format/auto/-/preview/3000x3000/-/quality/lighter/CJ%20-Website%20photos%20_25_.png" alt="World Darts Championship logo">
       <div>DARTS<span>POOL</span> 2027</div>
     </div>
-     <img src="https://ucarecdn.com/02d42879-7e37-4da1-adcd-a2d5417df95f/-/format/auto/-/preview/3000x3000/-/quality/lighter/CJ%20-Website%20photos%20_25_.png" alt="World Darts Championship logo">
-      <div>DARTS<span>POOL</span> 2027</div>
-    </div>
+
+    <a class="admin-link" href="admin.html">BEHEERDER</a>
+  </div>
 
    <a class="admin-link" href="admin.html">
   BEHEERDER
@@ -1520,21 +1592,49 @@ footer {
     <button data-page="poules">Poule toevoegen</button>
   </nav>
 </header>
-  <div id="sideMenuOverlay" class="side-menu-overlay hidden"></div>
+<div id="sideMenuOverlay" class="side-menu-overlay hidden"></div>
 <aside id="sideMenu" class="side-menu hidden">
   <div class="side-menu-header">
     <span>Menu</span>
     <button type="button" id="menuClose" class="side-menu-close" aria-label="Menu sluiten">×</button>
   </div>
   <button type="button" class="side-menu-item" id="menuGoPool">DartsPool 2027</button>
-  <button type="button" class="side-menu-item" id="menuGoRecords">Persoonlijke records</button>
+  <button type="button" class="side-menu-item" id="menuGoBestRecords">Hall of Fame (beste records)</button>
+
+  <div class="side-menu-divider">Persoonlijke records</div>
+  <div id="menuPlayerList" class="side-menu-players">Laden...</div>
 </aside>
 
 <main class="content">
 <section id="recordsPage" class="hidden">
-    <h2 class="section-title">Persoonlijke records</h2>
-    <div id="recordsGrid" class="records-grid"></div>
-  </section>
+  <div class="records-header">
+    <h2 class="section-title" id="recordsTitle">Hall of Fame</h2>
+    <button type="button" id="editRecordBtn" class="record-edit-btn hidden">🔒 Records bewerken</button>
+  </div>
+
+  <p class="muted" id="recordsSubtitle">Het beste record van alle deelnemers samen.</p>
+  <div id="recordsGrid" class="records-grid"></div>
+
+  <div id="recordEditPanel" class="card hidden" style="margin-top: 18px;">
+    <h3 id="recordEditHeading">Record bewerken</h3>
+    <form id="recordEditForm">
+      <label for="recCategorySelect">Categorie</label>
+      <select id="recCategorySelect"></select>
+
+      <label for="recValueInput">Waarde (getal)</label>
+      <input id="recValueInput" type="text" inputmode="decimal" placeholder="Bijv. 121 of 68.4" required>
+
+      <label for="recNoteInput">Opmerking (optioneel)</label>
+      <input id="recNoteInput" type="text" placeholder="Bijv. T20 - T11 - D14">
+
+      <div class="record-edit-actions">
+        <button type="submit" id="saveRecordBtn">Opslaan</button>
+        <button type="button" id="cancelRecordBtn" class="secondary">Sluiten</button>
+      </div>
+      <div id="recordEditMsg" class="message"></div>
+    </form>
+  </div>
+</section>
 <section id="roundPage">
     <h2 class="section-title" id="roundTitle">Ronde 1</h2>
     <div class="round-filter-buttons" id="roundFilterButtons"></div>
@@ -4313,33 +4413,125 @@ function renderPersonalRecords() {
   const grid = document.getElementById('recordsGrid');
   if (!grid) return;
 
-  grid.innerHTML = PERSONAL_RECORDS.map(function(rec) {
-    const noteHtml = rec.note ? `<div class="record-note">${rec.note}</div>` : '';
+let recordsDataCache = null;
+let activeRecordPlayer = null; // null = Hall of Fame
+let unlockedPlayerCode = {};   // Onthoudt code alleen tijdens dit bezoek (per speler)
+
+function loadRecordsData(callback) {
+  google.script.run
+    .withSuccessHandler(function(data) {
+      recordsDataCache = data;
+      renderMenuPlayers();
+      if (typeof callback === 'function') callback(data);
+    })
+    .withFailureHandler(function(err) {
+      const listEl = document.getElementById('menuPlayerList');
+      if (listEl) listEl.textContent = err.message || 'Kon records niet laden.';
+    })
+    .getPersonalRecordsData();
+}
+
+function renderMenuPlayers() {
+  const listEl = document.getElementById('menuPlayerList');
+  if (!listEl || !recordsDataCache) return;
+
+  if (!recordsDataCache.players.length) {
+    listEl.textContent = 'Geen deelnemers gevonden.';
+    return;
+  }
+
+  listEl.innerHTML = recordsDataCache.players.map(name => `
+    <button type="button" class="side-menu-player-btn" data-player="${name}">${name}</button>
+  `).join('');
+
+  listEl.querySelectorAll('.side-menu-player-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      openRecordsView(btn.dataset.player);
+    });
+  });
+}
+
+function openRecordsView(playerName) {
+  activeRecordPlayer = playerName || null;
+
+  // Verberg ronde-knoppen, beheerder-knop en poule-balk
+  document.body.classList.add('records-mode');
+
+  document.querySelectorAll('main.content > section').forEach(sec => sec.classList.add('hidden'));
+  document.getElementById('recordsPage').classList.remove('hidden');
+  document.querySelectorAll('#navigation button').forEach(btn => btn.classList.remove('active'));
+  document.getElementById('sideMenu').classList.add('hidden');
+  document.getElementById('sideMenuOverlay').classList.add('hidden');
+  document.getElementById('recordEditPanel').classList.add('hidden');
+
+  if (!recordsDataCache) {
+    loadRecordsData(() => renderRecordsView());
+  } else {
+    renderRecordsView();
+  }
+}
+
+function renderRecordsView() {
+  if (!recordsDataCache) return;
+  const titleEl = document.getElementById('recordsTitle');
+  const subEl = document.getElementById('recordsSubtitle');
+  const gridEl = document.getElementById('recordsGrid');
+  const editBtn = document.getElementById('editRecordBtn');
+
+  if (!activeRecordPlayer) {
+    titleEl.textContent = 'Hall of Fame';
+    subEl.textContent = 'Het beste record van alle deelnemers samen.';
+    editBtn.classList.add('hidden');
+
+    gridEl.innerHTML = recordsDataCache.bestRecords.map(rec => `
+      <div class="record-card">
+        <div class="record-title">${rec.category}</div>
+        <div class="record-value">${rec.value !== null ? rec.value + rec.unit : '–'}</div>
+        <div class="record-holder">${rec.holder}</div>
+        ${rec.note ? `<div class="record-note">${rec.note}</div>` : ''}
+      </div>
+    `).join('');
+    return;
+  }
+
+  titleEl.textContent = 'Records van ' + activeRecordPlayer;
+  subEl.textContent = 'Persoonlijke records in de WK DartsPool.';
+  editBtn.classList.remove('hidden');
+  editBtn.textContent = unlockedPlayerCode[activeRecordPlayer]
+    ? '🔓 Record bewerken'
+    : '🔒 Records bewerken';
+
+  const playerRecords = recordsDataCache.byPlayer[activeRecordPlayer] || {};
+  gridEl.innerHTML = recordsDataCache.categories.map(cfg => {
+    const entry = playerRecords[cfg.key];
     return `
       <div class="record-card">
-        <div class="record-title">${rec.title}</div>
-        <div class="record-value">${rec.value}</div>
-        <div class="record-holder">${rec.holder}</div>
-        ${noteHtml}
+        <div class="record-title">${cfg.key}</div>
+        <div class="record-value">${entry ? entry.value + cfg.unit : '–'}</div>
+        <div class="record-holder">${activeRecordPlayer}</div>
+        ${entry && entry.note ? `<div class="record-note">${entry.note}</div>` : ''}
       </div>
     `;
   }).join('');
 }
 
-(function initSideMenu() {
-  const toggleBtn = document.getElementById('menuToggle');
-  const closeBtn = document.getElementById('menuClose');
+(function initSideMenuAndRecords() {
   const sideMenu = document.getElementById('sideMenu');
   const overlay = document.getElementById('sideMenuOverlay');
+  const toggleBtn = document.getElementById('menuToggle');
+  const closeBtn = document.getElementById('menuClose');
   const goPool = document.getElementById('menuGoPool');
-  const goRecords = document.getElementById('menuGoRecords');
-  const recordsPage = document.getElementById('recordsPage');
+  const goBest = document.getElementById('menuGoBestRecords');
+  const editBtn = document.getElementById('editRecordBtn');
+  const editPanel = document.getElementById('recordEditPanel');
+  const editForm = document.getElementById('recordEditForm');
+  const cancelBtn = document.getElementById('cancelRecordBtn');
 
   function openMenu() {
     sideMenu.classList.remove('hidden');
     overlay.classList.remove('hidden');
+    if (!recordsDataCache) loadRecordsData();
   }
-
   function closeMenu() {
     sideMenu.classList.add('hidden');
     overlay.classList.add('hidden');
@@ -4348,31 +4540,87 @@ function renderPersonalRecords() {
   if (toggleBtn) toggleBtn.addEventListener('click', openMenu);
   if (closeBtn) closeBtn.addEventListener('click', closeMenu);
   if (overlay) overlay.addEventListener('click', closeMenu);
+  if (goBest) goBest.addEventListener('click', () => openRecordsView(null));
 
-  if (goRecords) {
-    goRecords.addEventListener('click', function() {
-      // Verberg alle andere secties binnen main.content
-      document.querySelectorAll('main.content > section').forEach(function(sec) {
-        sec.classList.add('hidden');
-      });
-      if (recordsPage) {
-        recordsPage.classList.remove('hidden');
-        renderPersonalRecords();
-      }
-      document.querySelectorAll('#navigation button').forEach(function(btn) {
-        btn.classList.remove('active');
-      });
+  if (goPool) {
+    goPool.addEventListener('click', function() {
+      // Toon ronde-knoppen, beheerder-knop en poule-balk weer
+      document.body.classList.remove('records-mode');
+      document.getElementById('recordsPage').classList.add('hidden');
+      if (typeof showPage === 'function') showPage(currentPage || 'Ronde 1');
       closeMenu();
     });
   }
 
-  if (goPool) {
-    goPool.addEventListener('click', function() {
-      if (recordsPage) recordsPage.classList.add('hidden');
-      if (typeof showPage === 'function') {
-        showPage(currentPage || 'Ronde 1');
+  if (editBtn) {
+    editBtn.addEventListener('click', function() {
+      if (!activeRecordPlayer) return;
+
+      const openEditor = () => {
+        const selectEl = document.getElementById('recCategorySelect');
+        selectEl.innerHTML = recordsDataCache.categories
+          .map(cfg => `<option value="${cfg.key}">${cfg.key}</option>`)
+          .join('');
+        document.getElementById('recordEditHeading').textContent =
+          'Record bewerken voor ' + activeRecordPlayer;
+        document.getElementById('recordEditMsg').textContent = '';
+        editPanel.classList.remove('hidden');
+      };
+
+      if (unlockedPlayerCode[activeRecordPlayer]) {
+        openEditor();
+        return;
       }
-      closeMenu();
+
+      const entered = prompt('Voer de persoonlijke code in voor ' + activeRecordPlayer + ':');
+      if (entered === null) return;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res.ok) {
+            alert(res.message);
+            return;
+          }
+          unlockedPlayerCode[activeRecordPlayer] = entered.trim();
+          editBtn.textContent = '🔓 Record bewerken';
+          openEditor();
+        })
+        .withFailureHandler(function(err) {
+          alert(err.message || 'Kon code niet controleren.');
+        })
+        .verifyPlayerCode(activeRecordPlayer, entered);
+    });
+  }
+
+  if (cancelBtn) {
+    cancelBtn.addEventListener('click', () => editPanel.classList.add('hidden'));
+  }
+
+  if (editForm) {
+    editForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+      if (!activeRecordPlayer) return;
+
+      const cat = document.getElementById('recCategorySelect').value;
+      const val = document.getElementById('recValueInput').value;
+      const note = document.getElementById('recNoteInput').value;
+      const code = unlockedPlayerCode[activeRecordPlayer];
+      const msgEl = document.getElementById('recordEditMsg');
+
+      msgEl.textContent = 'Opslaan...';
+
+      google.script.run
+        .withSuccessHandler(function(updatedData) {
+          recordsDataCache = updatedData;
+          msgEl.textContent = 'Opgeslagen!';
+          document.getElementById('recValueInput').value = '';
+          document.getElementById('recNoteInput').value = '';
+          renderRecordsView();
+        })
+        .withFailureHandler(function(err) {
+          msgEl.textContent = err.message || 'Opslaan mislukt.';
+        })
+        .savePersonalRecord(activeRecordPlayer, cat, val, note, code);
     });
   }
 })();
