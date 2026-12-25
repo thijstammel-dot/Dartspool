@@ -4119,12 +4119,8 @@ function showRoundCountdown(roundName) {
 
   function update() {
     const diff = targetTime - Date.now();
-    if (diff <= 0) {
-      labelEl.style.display = 'none';
-      gridEl.style.display = 'none';
-      subEl.style.display = 'none';
-      liveEl.style.display = 'block';
-      liveEl.textContent = roundName + ' is begonnen!';
+if (diff <= 0) {
+      card.style.display = 'none';
       clearInterval(roundCountdownTimer);
       roundCountdownTimer = null;
       return;
