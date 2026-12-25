@@ -1338,6 +1338,146 @@ footer {
   font-weight: bold;
   padding: 6px 0;
 }
+  /* HAMBURGER MENU & ZIJMENU */
+.menu-toggle {
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 44px;
+  height: 44px;
+  padding: 10px;
+  margin-right: 4px;
+  background: #141c17;
+  border: 1px solid #35473c;
+  border-radius: 10px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.menu-toggle:hover {
+  background: #24332a;
+  border-color: #3ec27a;
+}
+
+.menu-toggle span {
+  display: block;
+  width: 100%;
+  height: 2.5px;
+  background: #edf4ef;
+  border-radius: 2px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.side-menu-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 999;
+}
+
+.side-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 270px;
+  max-width: 82vw;
+  height: 100vh;
+  background: #141c17;
+  border-right: 1px solid #35473c;
+  padding: 20px 16px;
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 4px 0 20px rgba(0, 0, 0, 0.45);
+}
+
+.side-menu-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #2a3a30;
+  margin-bottom: 6px;
+  color: #edf4ef;
+  font-weight: bold;
+  font-size: 18px;
+}
+
+.side-menu-close {
+  background: transparent;
+  border: none;
+  color: #9cb0a3;
+  font-size: 26px;
+  cursor: pointer;
+  padding: 2px 8px;
+  min-height: auto;
+}
+
+.side-menu-item {
+  width: 100%;
+  text-align: left;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid #2f4036;
+  background: #1c2821;
+  color: #eef5f0;
+  font-size: 17px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.side-menu-item:hover {
+  background: #24332a;
+  border-color: #3ec27a;
+}
+
+/* PERSOONLIJKE RECORDS */
+.records-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.record-card {
+  background: #141c17;
+  border: 1px solid #35473c;
+  border-radius: 14px;
+  padding: 18px;
+}
+
+.record-title {
+  color: #9cb0a3;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 6px;
+}
+
+.record-value {
+  color: #3ec27a;
+  font-size: 28px;
+  font-weight: bold;
+  margin-bottom: 6px;
+}
+
+.record-holder {
+  color: #eef5f0;
+  font-size: 16px;
+}
+
+.record-note {
+  color: #7c9183;
+  font-size: 13px;
+  margin-top: 4px;
+}
 </style>
 </head>
 
@@ -1346,6 +1486,15 @@ footer {
 <header>
   <div class="top">
     <div class="brand">
+      <div class="brand">
+      <button type="button" id="menuToggle" class="menu-toggle" aria-label="Menu openen">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+      <img src="https://ucarecdn.com/02d42879-7e37-4da1-adcd-a2d5417df95f/-/format/auto/-/preview/3000x3000/-/quality/lighter/CJ%20-Website%20photos%20_25_.png" alt="World Darts Championship logo">
+      <div>DARTS<span>POOL</span> 2027</div>
+    </div>
      <img src="https://ucarecdn.com/02d42879-7e37-4da1-adcd-a2d5417df95f/-/format/auto/-/preview/3000x3000/-/quality/lighter/CJ%20-Website%20photos%20_25_.png" alt="World Darts Championship logo">
       <div>DARTS<span>POOL</span> 2027</div>
     </div>
@@ -1371,9 +1520,21 @@ footer {
     <button data-page="poules">Poule toevoegen</button>
   </nav>
 </header>
+  <div id="sideMenuOverlay" class="side-menu-overlay hidden"></div>
+<aside id="sideMenu" class="side-menu hidden">
+  <div class="side-menu-header">
+    <span>Menu</span>
+    <button type="button" id="menuClose" class="side-menu-close" aria-label="Menu sluiten">×</button>
+  </div>
+  <button type="button" class="side-menu-item" id="menuGoPool">DartsPool 2027</button>
+  <button type="button" class="side-menu-item" id="menuGoRecords">Persoonlijke records</button>
+</aside>
 
 <main class="content">
-
+<section id="recordsPage" class="hidden">
+    <h2 class="section-title">Persoonlijke records</h2>
+    <div id="recordsGrid" class="records-grid"></div>
+  </section>
 <section id="roundPage">
     <h2 class="section-title" id="roundTitle">Ronde 1</h2>
     <div class="round-filter-buttons" id="roundFilterButtons"></div>
@@ -4140,6 +4301,81 @@ if (diff <= 0) {
   update();
   roundCountdownTimer = setInterval(update, 1000);
 }
+  // PERSOONLIJKE RECORDS (pas hier jullie eigen records aan)
+const PERSONAL_RECORDS = [
+  { title: 'Hoogste finish', value: '121', holder: 'Naam', note: 'T20 - T11 - D14' },
+  { title: 'Hoogste 3-dart gemiddelde', value: '68,4', holder: 'Naam', note: 'Best of 5' },
+  { title: 'Snelste leg (501)', value: '18 darts', holder: 'Naam', note: '' },
+  { title: 'Meeste 180\'s in 1 avond', value: '3', holder: 'Naam', note: '' }
+];
+
+function renderPersonalRecords() {
+  const grid = document.getElementById('recordsGrid');
+  if (!grid) return;
+
+  grid.innerHTML = PERSONAL_RECORDS.map(function(rec) {
+    const noteHtml = rec.note ? `<div class="record-note">${rec.note}</div>` : '';
+    return `
+      <div class="record-card">
+        <div class="record-title">${rec.title}</div>
+        <div class="record-value">${rec.value}</div>
+        <div class="record-holder">${rec.holder}</div>
+        ${noteHtml}
+      </div>
+    `;
+  }).join('');
+}
+
+(function initSideMenu() {
+  const toggleBtn = document.getElementById('menuToggle');
+  const closeBtn = document.getElementById('menuClose');
+  const sideMenu = document.getElementById('sideMenu');
+  const overlay = document.getElementById('sideMenuOverlay');
+  const goPool = document.getElementById('menuGoPool');
+  const goRecords = document.getElementById('menuGoRecords');
+  const recordsPage = document.getElementById('recordsPage');
+
+  function openMenu() {
+    sideMenu.classList.remove('hidden');
+    overlay.classList.remove('hidden');
+  }
+
+  function closeMenu() {
+    sideMenu.classList.add('hidden');
+    overlay.classList.add('hidden');
+  }
+
+  if (toggleBtn) toggleBtn.addEventListener('click', openMenu);
+  if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+  if (overlay) overlay.addEventListener('click', closeMenu);
+
+  if (goRecords) {
+    goRecords.addEventListener('click', function() {
+      // Verberg alle andere secties binnen main.content
+      document.querySelectorAll('main.content > section').forEach(function(sec) {
+        sec.classList.add('hidden');
+      });
+      if (recordsPage) {
+        recordsPage.classList.remove('hidden');
+        renderPersonalRecords();
+      }
+      document.querySelectorAll('#navigation button').forEach(function(btn) {
+        btn.classList.remove('active');
+      });
+      closeMenu();
+    });
+  }
+
+  if (goPool) {
+    goPool.addEventListener('click', function() {
+      if (recordsPage) recordsPage.classList.add('hidden');
+      if (typeof showPage === 'function') {
+        showPage(currentPage || 'Ronde 1');
+      }
+      closeMenu();
+    });
+  }
+})();
 </script>
 
 </body>
