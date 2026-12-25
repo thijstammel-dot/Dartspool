@@ -1550,6 +1550,30 @@ body.records-mode #activePoolBar {
   gap: 10px;
   margin-top: 12px;
 }
+.records-overview-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.records-overview-btn {
+  width: 100%;
+  text-align: left;
+  padding: 18px 20px;
+  border-radius: 14px;
+  border: 1px solid #35473c;
+  background: #141c17;
+  color: #eef5f0;
+  font-size: 19px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.records-overview-btn:hover {
+  background: #24332a;
+  border-color: #3ec27a;
+}  
 </style>
 </head>
 
@@ -1593,21 +1617,25 @@ body.records-mode #activePoolBar {
     <button type="button" id="menuClose" class="side-menu-close" aria-label="Menu sluiten">×</button>
   </div>
   <button type="button" class="side-menu-item" id="menuGoPool">DartsPool 2027</button>
-
-  <div class="side-menu-divider">Persoonlijke records</div>
-  <button type="button" class="side-menu-item" id="menuGoBestRecords">Hall of Fame (beste records)</button>
-  <div id="menuPlayerList" class="side-menu-players">Laden...</div>
+  <button type="button" class="side-menu-item" id="menuGoRecords">Persoonlijke records</button>
 </aside>
 
 <main class="content">
 <section id="recordsPage" class="hidden">
+  <button type="button" class="back-button hidden" id="backToRecordsOverview">← TERUG NAAR OVERZICHT</button>
+
   <div class="records-header">
-    <h2 class="section-title" id="recordsTitle">Hall of Fame</h2>
+    <h2 class="section-title" id="recordsTitle">Persoonlijke records</h2>
     <button type="button" id="editRecordBtn" class="record-edit-btn hidden">🔒 Records bewerken</button>
   </div>
 
-  <p class="muted" id="recordsSubtitle">Het beste record van alle deelnemers samen.</p>
-  <div id="recordsGrid" class="records-grid"></div>
+  <p class="muted" id="recordsSubtitle">Kies Hall of Fame of een deelnemer.</p>
+
+  <!-- Keuzescherm: Hall of Fame + alle deelnemers in dezelfde grootte -->
+  <div id="recordsOverview" class="records-overview-list"></div>
+
+  <!-- Detailweergave met record-kaarten -->
+  <div id="recordsGrid" class="records-grid hidden"></div>
 
   <div id="recordEditPanel" class="card hidden" style="margin-top: 18px;">
     <h3 id="recordEditHeading">Record bewerken</h3>
@@ -4398,60 +4426,68 @@ if (diff <= 0) {
 
 let recordsDataCache = null;
 let activeRecordPlayer = null; // null = Hall of Fame
-let unlockedPlayerCode = {};   // Onthoudt code alleen tijdens dit bezoek (per speler)
+let unlockedPlayerCode = {};   // Onthoudt code alleen tijdens dit bezoek
 
 function loadRecordsData(callback) {
   google.script.run
     .withSuccessHandler(function(data) {
       recordsDataCache = data;
-      renderMenuPlayers();
       if (typeof callback === 'function') callback(data);
     })
     .withFailureHandler(function(err) {
-      const listEl = document.getElementById('menuPlayerList');
-      if (listEl) listEl.textContent = err.message || 'Kon records niet laden.';
+      const overview = document.getElementById('recordsOverview');
+      if (overview) overview.textContent = err.message || 'Kon records niet laden.';
     })
     .getPersonalRecordsData();
 }
 
-function renderMenuPlayers() {
-  const listEl = document.getElementById('menuPlayerList');
-  if (!listEl || !recordsDataCache) return;
-
-  if (!recordsDataCache.players.length) {
-    listEl.textContent = 'Geen deelnemers gevonden.';
-    return;
-  }
-
-  listEl.innerHTML = recordsDataCache.players.map(name => `
-    <button type="button" class="side-menu-player-btn" data-player="${name}">${name}</button>
-  `).join('');
-
-  listEl.querySelectorAll('.side-menu-player-btn').forEach(btn => {
-    btn.addEventListener('click', function() {
-      openRecordsView(btn.dataset.player);
-    });
-  });
-}
-
-function openRecordsView(playerName) {
-  activeRecordPlayer = playerName || null;
-
-  // Verberg ronde-knoppen, beheerder-knop en poule-balk
+function openRecordsOverview() {
   document.body.classList.add('records-mode');
-
   document.querySelectorAll('main.content > section').forEach(sec => sec.classList.add('hidden'));
   document.getElementById('recordsPage').classList.remove('hidden');
   document.querySelectorAll('#navigation button').forEach(btn => btn.classList.remove('active'));
   document.getElementById('sideMenu').classList.add('hidden');
   document.getElementById('sideMenuOverlay').classList.add('hidden');
   document.getElementById('recordEditPanel').classList.add('hidden');
+  document.getElementById('editRecordBtn').classList.add('hidden');
+  document.getElementById('backToRecordsOverview').classList.add('hidden');
+  document.getElementById('recordsGrid').classList.add('hidden');
+  document.getElementById('recordsOverview').classList.remove('hidden');
+
+  document.getElementById('recordsTitle').textContent = 'Persoonlijke records';
+  document.getElementById('recordsSubtitle').textContent = 'Kies Hall of Fame of een deelnemer.';
+
+  const renderOverview = () => {
+    const overview = document.getElementById('recordsOverview');
+    const players = (recordsDataCache && recordsDataCache.players) ? recordsDataCache.players : [];
+
+    overview.innerHTML =
+      `<button type="button" class="records-overview-btn" data-type="hof">Hall of Fame</button>` +
+      players.map(name =>
+        `<button type="button" class="records-overview-btn" data-player="${name}">${name}</button>`
+      ).join('');
+
+    overview.querySelector('[data-type="hof"]').addEventListener('click', () => openRecordsDetail(null));
+    overview.querySelectorAll('[data-player]').forEach(btn => {
+      btn.addEventListener('click', () => openRecordsDetail(btn.dataset.player));
+    });
+  };
 
   if (!recordsDataCache) {
-    loadRecordsData(() => renderRecordsView());
+    document.getElementById('recordsOverview').textContent = 'Laden...';
+    loadRecordsData(renderOverview);
   } else {
-    renderRecordsView();
+    renderOverview();
   }
+}
+
+function openRecordsDetail(playerName) {
+  activeRecordPlayer = playerName || null;
+  document.getElementById('recordsOverview').classList.add('hidden');
+  document.getElementById('recordsGrid').classList.remove('hidden');
+  document.getElementById('backToRecordsOverview').classList.remove('hidden');
+  document.getElementById('recordEditPanel').classList.add('hidden');
+  renderRecordsView();
 }
 
 function renderRecordsView() {
@@ -4504,7 +4540,8 @@ function renderRecordsView() {
   const toggleBtn = document.getElementById('menuToggle');
   const closeBtn = document.getElementById('menuClose');
   const goPool = document.getElementById('menuGoPool');
-  const goBest = document.getElementById('menuGoBestRecords');
+  const goRecords = document.getElementById('menuGoRecords');
+  const backBtn = document.getElementById('backToRecordsOverview');
   const editBtn = document.getElementById('editRecordBtn');
   const editPanel = document.getElementById('recordEditPanel');
   const editForm = document.getElementById('recordEditForm');
@@ -4513,7 +4550,6 @@ function renderRecordsView() {
   function openMenu() {
     sideMenu.classList.remove('hidden');
     overlay.classList.remove('hidden');
-    if (!recordsDataCache) loadRecordsData();
   }
   function closeMenu() {
     sideMenu.classList.add('hidden');
@@ -4523,11 +4559,11 @@ function renderRecordsView() {
   if (toggleBtn) toggleBtn.addEventListener('click', openMenu);
   if (closeBtn) closeBtn.addEventListener('click', closeMenu);
   if (overlay) overlay.addEventListener('click', closeMenu);
-  if (goBest) goBest.addEventListener('click', () => openRecordsView(null));
+  if (goRecords) goRecords.addEventListener('click', openRecordsOverview);
+  if (backBtn) backBtn.addEventListener('click', openRecordsOverview);
 
   if (goPool) {
     goPool.addEventListener('click', function() {
-      // Toon ronde-knoppen, beheerder-knop en poule-balk weer
       document.body.classList.remove('records-mode');
       document.getElementById('recordsPage').classList.add('hidden');
       if (typeof showPage === 'function') showPage(currentPage || 'Ronde 1');
