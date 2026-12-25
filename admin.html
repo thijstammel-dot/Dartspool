@@ -670,9 +670,11 @@
 
 <div id="adminRecordsSection" class="hidden">
   <div class="card">
-    <h3>Persoonlijke records beheren</h3>
+    <h2 id="recFormTitle">Nieuw record toevoegen</h2>
     <p class="muted">Voeg categorieën toe waar deelnemers hun eigen record voor kunnen invullen.</p>
     <form id="addRecordCategoryForm">
+      <input type="hidden" id="editRecCatOldName" value="">
+
       <label for="newRecCatName">Naam van het record</label>
       <input id="newRecCatName" required placeholder="Bijv. Meeste 140's in 1 avond">
 
@@ -685,7 +687,10 @@
         <option value="laag">Lager getal is beter</option>
       </select>
 
-      <button type="submit">RECORD TOEVOEGEN</button>
+      <div class="button-row">
+        <button type="submit" id="saveRecCatBtn">RECORD TOEVOEGEN</button>
+        <button type="button" id="cancelEditRecCatBtn" class="warning hidden">ANNULEREN</button>
+      </div>
     </form>
     <div id="adminRecCatMsg" class="message"></div>
     <div id="adminRecCatList" style="margin-top: 14px;">Laden...</div>
@@ -1833,59 +1838,184 @@ function saveAllMatchChanges() {
 
 
 // ==========================================
-// EVENT LISTENERS
+// EVENT LISTENERS & RECORDS BEHEER
 // ==========================================
 
-document.getElementById('player1').addEventListener(
-  'change',
-  updateProbabilityLabels
-);
-
-document.getElementById('player2').addEventListener(
-  'change',
-  updateProbabilityLabels
-);
-  async function syncWikipediaNu() {
-    const btn = document.getElementById('wikiSyncBtn');
-    const statusEl = document.getElementById('wikiSyncStatus');
-
-    btn.disabled = true;
-    btn.textContent = 'Bezig met ophalen...';
-    statusEl.textContent = '';
-
-    try {
-     const res = await fetch('https://script.google.com/macros/s/AKfycbwlOga9y4eXrJcSiGWNzFSz0yvusOqogoUSERDOcbhp3PJ2Xp45CE79_9JGpbbDNUpz/exec?action=syncWikipedia');
-      const data = await res.json();
-
-      if (data.ok) {
-        statusEl.textContent = `Klaar! ${data.updated} wedstrijd(en) bijgewerkt.`;
-      } else {
-        statusEl.textContent = 'Er ging iets mis bij het ophalen.';
-      }
-    } catch (err) {
-      statusEl.textContent = 'Fout bij verbinden met Google Apps Script.';
-      console.error(err);
-    } finally {
-      btn.disabled = false;
-      btn.textContent = 'Uitslagen ophalen';
-    }
-  }
-  (function initAdminTabs() {
+(function initAdminTabsAndRecords() {
   const tabPool = document.getElementById('adminTabPool');
   const tabRecords = document.getElementById('adminTabRecords');
   const secPool = document.getElementById('adminPoolSection');
   const secRecords = document.getElementById('adminRecordsSection');
 
-  function switchAdminTab(tab) {
-    const isRecords = tab === 'records';
-    tabPool.classList.toggle('active', !isRecords);
-    tabRecords.classList.toggle('active', isRecords);
-    secPool.classList.toggle('hidden', isRecords);
-    secRecords.classList.toggle('hidden', !isRecords);
+  const form = document.getElementById('addRecordCategoryForm');
+  const formTitle = document.getElementById('recFormTitle');
+  const oldNameInput = document.getElementById('editRecCatOldName');
+  const nameInput = document.getElementById('newRecCatName');
+  const unitInput = document.getElementById('newRecCatUnit');
+  const betterInput = document.getElementById('newRecCatBetter');
+  const saveBtn = document.getElementById('saveRecCatBtn');
+  const cancelBtn = document.getElementById('cancelEditRecCatBtn');
+  const msgEl = document.getElementById('adminRecCatMsg');
+  const listEl = document.getElementById('adminRecCatList');
+
+  function getCurrentAdminCode() {
+    if (typeof adminCode === 'string' && adminCode.trim()) return adminCode.trim();
+    const el = document.getElementById('adminCode');
+    return el ? el.value.trim() : '';
   }
 
-  if (tabPool) tabPool.addEventListener('click', () => switchAdminTab('pool'));
-  if (tabRecords) tabRecords.addEventListener('click', () => switchAdminTab('records'));
+  function showRecMsg(text, isError) {
+    if (!msgEl) return;
+    msgEl.textContent = text;
+    msgEl.className = 'message ' + (isError ? 'error' : 'success');
+  }
+
+  function resetRecForm() {
+    if (oldNameInput) oldNameInput.value = '';
+    if (nameInput) nameInput.value = '';
+    if (unitInput) unitInput.value = '';
+    if (betterInput) betterInput.value = 'hoog';
+    if (formTitle) formTitle.textContent = 'Nieuw record toevoegen';
+    if (saveBtn) saveBtn.textContent = 'RECORD TOEVOEGEN';
+    if (cancelBtn) cancelBtn.classList.add('hidden');
+  }
+
+  function renderRecordCategories(categories) {
+    if (!listEl) return;
+    if (!Array.isArray(categories) || categories.length === 0) {
+      listEl.innerHTML = '<p class="small-note">Nog geen record-categorieën gevonden.</p>';
+      return;
+    }
+
+    listEl.innerHTML = '';
+    categories.forEach(function(cat) {
+      const row = document.createElement('div');
+      row.className = 'record-cat-item';
+
+      const info = document.createElement('div');
+      info.className = 'record-cat-info';
+      const strong = document.createElement('strong');
+      strong.textContent = cat.key;
+      const meta = document.createElement('span');
+      const unitTxt = cat.unit ? 'Eenheid: "' + cat.unit + '" · ' : '';
+      const betterTxt = cat.better === 'laag' ? 'Lager is beter' : 'Hoger is beter';
+      meta.textContent = unitTxt + betterTxt;
+      info.appendChild(strong);
+      info.appendChild(meta);
+
+      const actions = document.createElement('div');
+      actions.className = 'record-cat-actions';
+
+      const editBtn = document.createElement('button');
+      editBtn.type = 'button';
+      editBtn.className = 'warning';
+      editBtn.textContent = 'Bewerken';
+      editBtn.addEventListener('click', function() {
+        if (oldNameInput) oldNameInput.value = cat.key;
+        if (nameInput) nameInput.value = cat.key;
+        if (unitInput) unitInput.value = cat.unit || '';
+        if (betterInput) betterInput.value = cat.better === 'laag' ? 'laag' : 'hoog';
+        if (formTitle) formTitle.textContent = 'Record bewerken: ' + cat.key;
+        if (saveBtn) saveBtn.textContent = 'WIJZIGING OPSLAAN';
+        if (cancelBtn) cancelBtn.classList.remove('hidden');
+        if (nameInput) nameInput.focus();
+      });
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'danger';
+      delBtn.textContent = 'Verwijderen';
+      delBtn.addEventListener('click', function() {
+        if (!confirm('Weet je zeker dat je "' + cat.key + '" wilt verwijderen?')) return;
+        const code = getCurrentAdminCode();
+        if (!code) return showRecMsg('Log eerst opnieuw in als beheerder.', true);
+
+        showRecMsg('Verwijderen...', false);
+        google.script.run
+          .withSuccessHandler(function(updated) {
+            showRecMsg('Verwijderd!', false);
+            renderRecordCategories(updated);
+            if (oldNameInput && oldNameInput.value === cat.key) resetRecForm();
+          })
+          .withFailureHandler(function(err) {
+            showRecMsg(err.message || 'Verwijderen mislukt.', true);
+          })
+          .deleteRecordCategory(code, cat.key);
+      });
+
+      actions.appendChild(editBtn);
+      actions.appendChild(delBtn);
+      row.appendChild(info);
+      row.appendChild(actions);
+      listEl.appendChild(row);
+    });
+  }
+
+  function loadRecordCategories() {
+    if (!listEl) return;
+    listEl.textContent = 'Records laden...';
+    google.script.run
+      .withSuccessHandler(renderRecordCategories)
+      .withFailureHandler(function(err) {
+        listEl.textContent = err.message || 'Kon records niet laden.';
+      })
+      .getRecordCategories();
+  }
+
+  function switchAdminTab(tab) {
+    const isRecords = tab === 'records';
+    if (tabPool) tabPool.classList.toggle('active', !isRecords);
+    if (tabRecords) tabRecords.classList.toggle('active', isRecords);
+    if (secPool) secPool.classList.toggle('hidden', isRecords);
+    if (secRecords) secRecords.classList.toggle('hidden', !isRecords);
+    if (isRecords) loadRecordCategories();
+  }
+
+  if (tabPool) tabPool.addEventListener('click', function() { switchAdminTab('pool'); });
+  if (tabRecords) tabRecords.addEventListener('click', function() { switchAdminTab('records'); });
+  if (cancelBtn) cancelBtn.addEventListener('click', resetRecForm);
+
+  if (form) {
+    form.addEventListener('submit', function(e) {
+      e.preventDefault();
+      const code = getCurrentAdminCode();
+      if (!code) return showRecMsg('Log eerst opnieuw in als beheerder.', true);
+
+      const oldName = oldNameInput ? oldNameInput.value.trim() : '';
+      const name = nameInput ? nameInput.value.trim() : '';
+      const unit = unitInput ? unitInput.value : '';
+      const better = betterInput ? betterInput.value : 'hoog';
+
+      if (saveBtn) saveBtn.disabled = true;
+      showRecMsg('Opslaan...', false);
+
+      const onSuccess = function(updated) {
+        if (saveBtn) saveBtn.disabled = false;
+        showRecMsg(oldName ? 'Record bijgewerkt!' : 'Record toegevoegd!', false);
+        resetRecForm();
+        renderRecordCategories(updated);
+      };
+      const onError = function(err) {
+        if (saveBtn) saveBtn.disabled = false;
+        showRecMsg(err.message || 'Opslaan mislukt.', true);
+      };
+
+      if (oldName) {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onError)
+          .updateRecordCategory(code, oldName, name, unit, better);
+      } else {
+        google.script.run
+          .withSuccessHandler(onSuccess)
+          .withFailureHandler(onError)
+          .addRecordCategory(code, name, unit, better);
+      }
+    });
+  }
+
+  // Direct een keer laden bij opstarten
+  loadRecordCategories();
 })();
 </script>
 
