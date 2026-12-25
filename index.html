@@ -1787,6 +1787,8 @@ body.records-mode #activePoolBar {
         <input id="restoreName" required autocomplete="name" placeholder="Vul je spelersnaam in">
         <label for="restoreCode">Toegangscode van je poule</label>
         <input id="restoreCode" required autocomplete="off" placeholder="Vul de toegangscode in">
+        <label for="restorePlayerCode">Jouw persoonlijke code</label>
+        <input id="restorePlayerCode" type="password" required autocomplete="off" placeholder="Vul je persoonlijke code in">
         <button id="restoreButton" type="submit">BESTAANDE DEELNAME HERSTELLEN</button>
       </form>
       <div id="restoreMessage" class="message"></div>
@@ -4136,9 +4138,10 @@ document.getElementById('restoreForm')
         button.disabled = false;
         button.textContent = 'BESTAANDE DEELNAME HERSTELLEN';
       })
-      .restorePoolSession(
+  .restorePoolSession(
         document.getElementById('restoreName').value,
-        document.getElementById('restoreCode').value
+        document.getElementById('restoreCode').value,
+        document.getElementById('restorePlayerCode').value.trim()
       );
   });
 
