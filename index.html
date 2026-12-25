@@ -1283,6 +1283,61 @@ footer {
   font-size: 15px;
   margin: -6px 0 14px;
 }
+  /* DYNAMISCHE AFTELKLOK PER RONDE */
+.countdown-card {
+  background: #141c17;
+  border: 1px solid #35473c;
+  border-radius: 16px;
+  padding: 18px 16px;
+  margin-bottom: 18px;
+  text-align: center;
+}
+.countdown-label {
+  color: #3ec27a;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 12px;
+}
+.countdown-grid {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+.countdown-box {
+  flex: 1;
+  max-width: 82px;
+  background: #0d1310;
+  border: 1px solid #2a3a30;
+  border-radius: 12px;
+  padding: 10px 6px;
+}
+.countdown-box span {
+  display: block;
+  color: #ffffff;
+  font-size: 26px;
+  font-weight: bold;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.countdown-box small {
+  display: block;
+  color: #9cb0a3;
+  font-size: 12px;
+  margin-top: 4px;
+}
+.countdown-sub {
+  color: #9cb0a3;
+  font-size: 13px;
+  margin-top: 12px;
+}
+.countdown-live {
+  color: #3ec27a;
+  font-size: 18px;
+  font-weight: bold;
+  padding: 6px 0;
+}
 </style>
 </head>
 
@@ -1319,9 +1374,21 @@ footer {
 
 <main class="content">
 
-  <section id="roundPage">
+<section id="roundPage">
     <h2 class="section-title" id="roundTitle">Ronde 1</h2>
-<div class="round-filter-buttons" id="roundFilterButtons"></div>
+    <div class="round-filter-buttons" id="roundFilterButtons"></div>
+
+    <div id="roundCountdown" class="countdown-card" style="display: none;">
+      <div id="cd-label" class="countdown-label"></div>
+      <div id="cd-grid" class="countdown-grid">
+        <div class="countdown-box"><span id="cd-days">0</span><small>dagen</small></div>
+        <div class="countdown-box"><span id="cd-hours">00</span><small>uur</small></div>
+        <div class="countdown-box"><span id="cd-minutes">00</span><small>min</small></div>
+        <div class="countdown-box"><span id="cd-seconds">00</span><small>sec</small></div>
+      </div>
+      <div id="cd-live" class="countdown-live" style="display: none;"></div>
+      <div id="cd-sub" class="countdown-sub"></div>
+    </div>
 
     <div id="roundMatchList">Wedstrijden laden...</div>
   </section>
@@ -2345,6 +2412,7 @@ function getRoundPoints(round) {
 // RONDE TONEN
 
 function renderRound(round) {
+  showRoundCountdown(round);
   if (!ROUND_NAMES.includes(round)) return;
 
   const list = document.getElementById('roundMatchList');
@@ -4011,6 +4079,70 @@ function getCurrentRound(matches) {
   }
 
 return ROUND_NAMES[ROUND_NAMES.length - 1];
+}
+  const ROUND_COUNTDOWNS = {
+  'Ronde 3':      { target: '2026-12-27T13:45:00+01:00', sub: 'Start: zo 27 dec, 13:45 (Adam Gawlas – Jermaine Wattimena)' },
+  'Ronde 4':      { target: '2026-12-29T21:45:00+01:00', sub: 'Start: di 29 dec, 21:45' },
+  'Kwartfinale':  { target: '2027-01-01T13:45:00+01:00', sub: 'Start: vr 1 jan, 13:45' },
+  'Halve finale': { target: '2027-01-02T20:30:00+01:00', sub: 'Start: za 2 jan, 20:30' },
+  'Finale':       { target: '2027-01-03T21:00:00+01:00', sub: 'Start: zo 3 jan, 21:00' }
+};
+
+let roundCountdownTimer = null;
+
+function showRoundCountdown(roundName) {
+  const card = document.getElementById('roundCountdown');
+  if (!card) return;
+
+  if (roundCountdownTimer) {
+    clearInterval(roundCountdownTimer);
+    roundCountdownTimer = null;
+  }
+
+  const config = ROUND_COUNTDOWNS[roundName];
+  if (!config) {
+    card.style.display = 'none';
+    return;
+  }
+
+  const targetTime = new Date(config.target).getTime();
+  const labelEl = document.getElementById('cd-label');
+  const gridEl = document.getElementById('cd-grid');
+  const liveEl = document.getElementById('cd-live');
+  const subEl = document.getElementById('cd-sub');
+
+  const pad = n => String(n).padStart(2, '0');
+
+  card.style.display = 'block';
+  labelEl.textContent = roundName + ' begint over';
+  subEl.textContent = config.sub;
+
+  function update() {
+    const diff = targetTime - Date.now();
+    if (diff <= 0) {
+      labelEl.style.display = 'none';
+      gridEl.style.display = 'none';
+      subEl.style.display = 'none';
+      liveEl.style.display = 'block';
+      liveEl.textContent = roundName + ' is begonnen!';
+      clearInterval(roundCountdownTimer);
+      roundCountdownTimer = null;
+      return;
+    }
+
+    labelEl.style.display = 'block';
+    gridEl.style.display = 'flex';
+    subEl.style.display = 'block';
+    liveEl.style.display = 'none';
+
+    document.getElementById('cd-days').textContent = Math.floor(diff / 86400000);
+    document.getElementById('cd-hours').textContent = pad(Math.floor((diff / 3600000) % 24));
+    document.getElementById('cd-minutes').textContent = pad(Math.floor((diff / 60000) % 60));
+    document.getElementById('cd-seconds').textContent = pad(Math.floor((diff / 1000) % 60));
+  }
+
+  update();
+  roundCountdownTimer = setInterval(update, 1000);
 }
 </script>
 
