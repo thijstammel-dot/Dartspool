@@ -4482,50 +4482,13 @@ function openRecordsOverview() {
 }
 
 function openRecordsDetail(playerName) {
-  const showDetail = () => {
-    activeRecordPlayer = playerName || null;
-    document.getElementById('recordsOverview').classList.add('hidden');
-    document.getElementById('recordsGrid').classList.remove('hidden');
-    document.getElementById('backToRecordsOverview').classList.remove('hidden');
-    document.getElementById('recordEditPanel').classList.add('hidden');
-    renderRecordsView();
-  };
-
-  // Hall of Fame blijft gewoon openbaar
-  if (!playerName) {
-    showDetail();
-    return;
-  }
-
-  // Als deze deelnemer in deze sessie al is ontgrendeld, direct openen
-  if (unlockedPlayerCode[playerName]) {
-    showDetail();
-    return;
-  }
-
-  const entered = prompt('Voer de persoonlijke code in voor ' + playerName + ':');
-  if (entered === null) return;
-  const cleanCode = entered.trim();
-  if (!cleanCode) {
-    alert('Vul eerst je persoonlijke code in.');
-    return;
-  }
-
-  google.script.run
-    .withSuccessHandler(function(res) {
-      if (!res || !res.ok) {
-        alert((res && res.message) || 'Onjuiste code.');
-        return;
-      }
-      unlockedPlayerCode[playerName] = cleanCode;
-      showDetail();
-    })
-    .withFailureHandler(function(err) {
-      alert(err.message || 'Kon code niet controleren.');
-    })
-    .verifyPlayerCode(playerName, cleanCode);
+  activeRecordPlayer = playerName || null;
+  document.getElementById('recordsOverview').classList.add('hidden');
+  document.getElementById('recordsGrid').classList.remove('hidden');
+  document.getElementById('backToRecordsOverview').classList.remove('hidden');
+  document.getElementById('recordEditPanel').classList.add('hidden');
+  renderRecordsView();
 }
-
 function renderRecordsView() {
   if (!recordsDataCache) return;
   const titleEl = document.getElementById('recordsTitle');
