@@ -365,6 +365,35 @@
         gap: 0;
       }
     }
+    .admin-tabs {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.admin-tab-btn {
+  flex: 1;
+  min-height: 52px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  border: 1px solid #35473c;
+  background: #141c17;
+  color: #c8d6cd;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.admin-tab-btn:hover {
+  background: #24332a;
+  border-color: #4f6b5a;
+}
+
+.admin-tab-btn.active {
+  background: #246f46;
+  border: 2px solid #3ec27a;
+  color: #ffffff;
+}
   </style>
 </head>
 
@@ -488,7 +517,12 @@
 
 
     <!-- RONDES OPENEN EN SLUITEN -->
+<div class="admin-tabs">
+  <button type="button" class="admin-tab-btn active" id="adminTabPool">WK Poule</button>
+  <button type="button" class="admin-tab-btn" id="adminTabRecords">Persoonlijke records</button>
+</div>
 
+<div id="adminPoolSection">
     <div class="card">
 
       <h2>Rondes beheren</h2>
@@ -629,7 +663,31 @@
     </div>
 
   </div>
+</div>
 
+<div id="adminRecordsSection" class="hidden">
+  <div class="card">
+    <h3>Persoonlijke records beheren</h3>
+    <p class="muted">Voeg categorieën toe waar deelnemers hun eigen record voor kunnen invullen.</p>
+    <form id="addRecordCategoryForm">
+      <label for="newRecCatName">Naam van het record</label>
+      <input id="newRecCatName" required placeholder="Bijv. Meeste 140's in 1 avond">
+
+      <label for="newRecCatUnit">Eenheid (optioneel)</label>
+      <input id="newRecCatUnit" placeholder="Bijv. darts of pt">
+
+      <label for="newRecCatBetter">Wat is beter?</label>
+      <select id="newRecCatBetter">
+        <option value="hoog">Hoger getal is beter</option>
+        <option value="laag">Lager getal is beter</option>
+      </select>
+
+      <button type="submit">RECORD TOEVOEGEN</button>
+    </form>
+    <div id="adminRecCatMsg" class="message"></div>
+    <div id="adminRecCatList" style="margin-top: 14px;">Laden...</div>
+  </div>
+</div>
 </main>
 
 
@@ -1809,6 +1867,23 @@ document.getElementById('player2').addEventListener(
       btn.textContent = 'Uitslagen ophalen';
     }
   }
+  (function initAdminTabs() {
+  const tabPool = document.getElementById('adminTabPool');
+  const tabRecords = document.getElementById('adminTabRecords');
+  const secPool = document.getElementById('adminPoolSection');
+  const secRecords = document.getElementById('adminRecordsSection');
+
+  function switchAdminTab(tab) {
+    const isRecords = tab === 'records';
+    tabPool.classList.toggle('active', !isRecords);
+    tabRecords.classList.toggle('active', isRecords);
+    secPool.classList.toggle('hidden', isRecords);
+    secRecords.classList.toggle('hidden', !isRecords);
+  }
+
+  if (tabPool) tabPool.addEventListener('click', () => switchAdminTab('pool'));
+  if (tabRecords) tabRecords.addEventListener('click', () => switchAdminTab('records'));
+})();
 </script>
 
 </body>
