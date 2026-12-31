@@ -4650,6 +4650,26 @@ function renderRecordsView() {
     });
   }
 })();
+  // Ververs elke 60 seconden (60.000 ms) automatisch op de achtergrond
+setInterval(() => {
+  // Niet verversen als het tabblad op de achtergrond staat
+  if (document.hidden) return;
+
+  // Niet verversen terwijl iemand in een invulveld bezig is
+  const actief = document.activeElement;
+  if (actief && (actief.tagName === 'INPUT' || actief.tagName === 'SELECT')) return;
+
+  // Dit vervangt laadData():
+  loadMatches();
+  loadPlayerMatches(function() {
+    updateActivePoolBar();
+    renderMyPools();
+  });
+
+  if (document.body.classList.contains('records-mode') && typeof loadRecordsData === 'function') {
+    loadRecordsData(renderRecordsView);
+  }
+}, 60000);
 </script>
 
 </body>
