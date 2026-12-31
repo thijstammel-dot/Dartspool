@@ -1574,6 +1574,26 @@ body.records-mode #activePoolBar {
   background: #24332a;
   border-color: #3ec27a;
 }  
+  .flashscore-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px 18px;
+  margin: 0 0 16px;
+  background: #ff0046;
+  color: #ffffff;
+  font-size: 16px;
+  font-weight: bold;
+  text-decoration: none;
+  border-radius: 12px;
+  transition: opacity 0.15s ease;
+}
+
+.flashscore-btn:hover {
+  opacity: 0.88;
+}
 </style>
 </head>
 
@@ -2737,13 +2757,13 @@ function renderRound(round) {
     list.appendChild(notice);
   }
 
-  if (session && session.playerId) {
-    const summary = document.createElement('div');
-    summary.className = 'round-points-summary';
-    summary.textContent =
-      'Jouw totaal in ' + round + ': ' + getRoundPoints(round) + ' punten';
-    list.appendChild(summary);
-  }
+  const flashscoreLink = document.createElement('a');
+  flashscoreLink.href = 'https://www.flashscore.nl/darts/';
+  flashscoreLink.target = '_blank';
+  flashscoreLink.rel = 'noopener noreferrer';
+  flashscoreLink.className = 'flashscore-btn';
+  flashscoreLink.textContent = 'Live uitslagen (Flashscore) ↗';
+  list.appendChild(flashscoreLink);
 
   const availableDates = renderRoundDayButtons(allRoundMatches, function() {
     renderRound(round);
