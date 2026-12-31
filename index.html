@@ -1594,6 +1594,65 @@ body.records-mode #activePoolBar {
 .flashscore-btn:hover {
   opacity: 0.88;
 }
+  .match-players-photos {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 16px;
+  margin: 14px 0 18px;
+  padding: 14px;
+  background: #141c17;
+  border: 1px solid #2f4036;
+  border-radius: 14px;
+}
+
+.player-photo-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.player-photo-img {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: top;
+  border: 2px solid #3ec27a;
+  background: #202d25;
+  margin-bottom: 8px;
+}
+
+.player-photo-fallback {
+  width: 78px;
+  height: 78px;
+  border-radius: 50%;
+  border: 2px solid #35473c;
+  background: #202d25;
+  color: #3ec27a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.player-photo-name {
+  color: #eef5f0;
+  font-size: 15px;
+  font-weight: bold;
+  overflow-wrap: anywhere;
+}
+
+.player-photo-vs {
+  color: #9cb0a3;
+  font-size: 16px;
+  font-weight: bold;
+}
 </style>
 </head>
 
@@ -1697,6 +1756,7 @@ body.records-mode #activePoolBar {
   </section>
 
   <section id="predictionPage" class="hidden">
+    <div id="predictionMatchPhotos" class="match-players-photos hidden"></div>
     <button class="back-button" id="backToRound">← TERUG NAAR DE WEDSTRIJDEN</button>
     <div class="card">
       <h2 class="section-title">Voorspel de wedstrijd</h2>
@@ -1756,6 +1816,7 @@ body.records-mode #activePoolBar {
   <section id="matchPredictionsPage" class="hidden">
     <button class="back-button" id="backToRoundFromMatch">← TERUG NAAR DE WEDSTRIJDEN</button>
     <h2 class="section-title" id="matchPredictionsTitle">Voorspellingen</h2>
+    <div id="matchPredictionsPhotos" class="match-players-photos hidden"></div>
     <div class="card">
       <div id="matchPredictionsIntro" class="detail-intro"></div>
       <div id="matchPredictionsList" class="detail-loading">Voorspellingen laden...</div>
@@ -2075,7 +2136,110 @@ function setMatchNameWithFlags(element, match) {
 
   element.appendChild(names);
 }
+// Cache zodat foto's niet steeds opnieuw worden opgehaald
+const PLAYER_PHOTO_CACHE_KEY = 'dartspoolPlayerPhotos_v1';
+let playerPhotoCache = {};
+try {
+  playerPhotoCache = JSON.parse(localStorage.getItem(PLAYER_PHOTO_CACHE_KEY) || '{}') || {};
+} catch (e) {
+  playerPhotoCache = {};
+}
 
+function getPlayerInitials(name) {
+  return String(name || '?')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part[0] ? part[0].toUpperCase() : '')
+    .join('') || '?';
+}
+
+async function fetchWikipediaPhoto(playerName) {
+  const name = String(playerName || '').trim();
+  if (!name) return '';
+  if (Object.prototype.hasOwnProperty.call(playerPhotoCache, name)) {
+    return playerPhotoCache[name];
+  }
+
+  try {
+    const url = 'https://en.wikipedia.org/api/rest_v1/page/summary/' +
+      encodeURIComponent(name.replace(/\s+/g, '_'));
+    const res = await fetch(url);
+    if (!res.ok) {
+      playerPhotoCache[name] = '';
+    } else {
+      const data = await res.json();
+      playerPhotoCache[name] = (data.thumbnail && data.thumbnail.source) ? data.thumbnail.source : '';
+    }
+  } catch (e) {
+    playerPhotoCache[name] = '';
+  }
+
+  try {
+    localStorage.setItem(PLAYER_PHOTO_CACHE_KEY, JSON.stringify(playerPhotoCache));
+  } catch (e) {}
+
+  return playerPhotoCache[name];
+}
+
+function createPhotoCard(playerName, photoUrl) {
+  const card = document.createElement('div');
+  card.className = 'player-photo-card';
+
+  const showFallback = () => {
+    const fb = document.createElement('div');
+    fb.className = 'player-photo-fallback';
+    fb.textContent = getPlayerInitials(playerName);
+    card.prepend(fb);
+  };
+
+  if (photoUrl) {
+    const img = document.createElement('img');
+    img.className = 'player-photo-img';
+    img.src = photoUrl;
+    img.alt = playerName || '';
+    img.loading = 'lazy';
+    img.onerror = function() {
+      img.remove();
+      showFallback();
+    };
+    card.appendChild(img);
+  } else {
+    showFallback();
+  }
+
+  const label = document.createElement('div');
+  label.className = 'player-photo-name';
+  label.textContent = playerName || '';
+  card.appendChild(label);
+
+  return card;
+}
+
+async function renderMatchPhotos(containerId, match) {
+  const container = document.getElementById(containerId);
+  if (!container || !match) return;
+
+  container.classList.remove('hidden');
+  container.innerHTML = '';
+
+  const p1 = match.player1 || '';
+  const p2 = match.player2 || '';
+
+  const [photo1, photo2] = await Promise.all([
+    fetchWikipediaPhoto(p1),
+    fetchWikipediaPhoto(p2)
+  ]);
+
+  const vs = document.createElement('div');
+  vs.className = 'player-photo-vs';
+  vs.textContent = 'VS';
+
+  container.innerHTML = '';
+  container.appendChild(createPhotoCard(p1, photo1));
+  container.appendChild(vs);
+  container.appendChild(createPhotoCard(p2, photo2));
+}
 
 // MEERDERE POULES EN SESSIES
 
@@ -2960,6 +3124,7 @@ function openPrediction(matchId, readOnly = false) {
     document.getElementById('predictionMatchName'),
     match
   );
+  renderMatchPhotos('predictionMatchPhotos', match);
 
   const target = SETS_TO_WIN[match.round || 'Ronde 1'];
 
@@ -4015,7 +4180,7 @@ function openMatchPredictions(matchId) {
     return;
   }
 
-  selectedMatchForPredictions = match;
+selectedMatchForPredictions = match;
   currentPage = 'matchPredictions';
 
   hideAllPages();
@@ -4026,6 +4191,8 @@ function openMatchPredictions(matchId) {
     document.getElementById('matchPredictionsTitle'),
     match
   );
+
+  renderMatchPhotos('matchPredictionsPhotos', match);
 
 const intro = document.getElementById('matchPredictionsIntro');
   intro.textContent = match.round;
