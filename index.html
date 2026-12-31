@@ -2284,12 +2284,6 @@ function getPlayerInitials(name) {
   'Ryan Joyce': 'fotos/Joyce.png'
 };
 
-const CUSTOM_PLAYER_PHOTOS = {
-  'Luke Littler': 'PLAK_HIER_DE_LINK',
-  'Michael van Gerwen': 'PLAK_HIER_DE_LINK',
-  'Luke Humphries': 'PLAK_HIER_DE_LINK'
-};
-
 async function fetchWikipediaPhoto(playerName) {
   const name = String(playerName || '').trim();
   if (!name) return '';
