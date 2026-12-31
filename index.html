@@ -2153,10 +2153,27 @@ function getPlayerInitials(name) {
     .map(part => part[0] ? part[0].toUpperCase() : '')
     .join('') || '?';
 }
+  const CUSTOM_PLAYER_PHOTOS = {
+  'Luke Littler': 'PLAK_HIER_DE_LINK',
+  'Michael van Gerwen': 'PLAK_HIER_DE_LINK',
+  'Luke Humphries': 'PLAK_HIER_DE_LINK'
+};
+
+const CUSTOM_PLAYER_PHOTOS = {
+  'Luke Littler': 'PLAK_HIER_DE_LINK',
+  'Michael van Gerwen': 'PLAK_HIER_DE_LINK',
+  'Luke Humphries': 'PLAK_HIER_DE_LINK'
+};
 
 async function fetchWikipediaPhoto(playerName) {
   const name = String(playerName || '').trim();
   if (!name) return '';
+
+  // Gebruik eerst jouw eigen fotolink als die in de lijst staat
+  if (CUSTOM_PLAYER_PHOTOS[name] && CUSTOM_PLAYER_PHOTOS[name] !== 'PLAK_HIER_DE_LINK') {
+    return CUSTOM_PLAYER_PHOTOS[name];
+  }
+
   if (Object.prototype.hasOwnProperty.call(playerPhotoCache, name)) {
     return playerPhotoCache[name];
   }
