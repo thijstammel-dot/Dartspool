@@ -2790,9 +2790,9 @@ function loadMatches() {
         showPage(currentPage);
       }
 
-      if (!initialRoundSelected && ROUND_NAMES.includes(currentPage)) {
+if (!initialRoundSelected && ROUND_NAMES.includes(currentPage)) {
         initialRoundSelected = true;
-        showPage(getCurrentRound(matchesCache));
+        showPage(getActiveRoundFromMatches(matchesCache));
         return;
       }
 
