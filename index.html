@@ -1756,12 +1756,10 @@ body.records-mode #activePoolBar {
   </section>
 
   <section id="predictionPage" class="hidden">
-    <div id="predictionMatchPhotos" class="match-players-photos hidden"></div>
     <button class="back-button" id="backToRound">← TERUG NAAR DE WEDSTRIJDEN</button>
     <div class="card">
       <h2 class="section-title">Voorspel de wedstrijd</h2>
-      <h3 id="predictionMatchName"></h3>
-      <p class="muted" id="predictionRoundInfo"></p>
+      <div id="predictionMatchPhotos" class="match-players-photos hidden"></div>
       <p><strong>Kies de verwachte uitslag:</strong></p>
       <div class="score-grid" id="scoreOptions"></div>
       <div id="selectedScoreText" class="match-prediction"></div>
@@ -1815,10 +1813,8 @@ body.records-mode #activePoolBar {
 
   <section id="matchPredictionsPage" class="hidden">
     <button class="back-button" id="backToRoundFromMatch">← TERUG NAAR DE WEDSTRIJDEN</button>
-    <h2 class="section-title" id="matchPredictionsTitle">Voorspellingen</h2>
     <div id="matchPredictionsPhotos" class="match-players-photos hidden"></div>
     <div class="card">
-      <div id="matchPredictionsIntro" class="detail-intro"></div>
       <div id="matchPredictionsList" class="detail-loading">Voorspellingen laden...</div>
     </div>
   </section>
@@ -3326,16 +3322,9 @@ function openPrediction(matchId, readOnly = false) {
   document.getElementById('predictionPage').classList.remove('hidden');
   setNavigationActive('prediction');
 
-  setMatchNameWithFlags(
-    document.getElementById('predictionMatchName'),
-    match
-  );
   renderMatchPhotos('predictionMatchPhotos', match);
 
   const target = SETS_TO_WIN[match.round || 'Ronde 1'];
-
-  document.getElementById('predictionRoundInfo').textContent =
-    match.round + ' · Eerste speler met ' + target + ' sets wint.';
 
   document.getElementById('predictionMessage').className = 'message';
   document.getElementById('predictionMessage').textContent = '';
@@ -4392,16 +4381,7 @@ function openMatchPredictions(matchId) {
   document.getElementById('matchPredictionsPage').classList.remove('hidden');
   setNavigationActive('matchPredictions');
 
-  setMatchNameWithFlags(
-    document.getElementById('matchPredictionsTitle'),
-    match
-  );
-
   renderMatchPhotos('matchPredictionsPhotos', match);
-
-  // Ronde-intro weglaten zodat het netjes opgeschoond blijft
-  const intro = document.getElementById('matchPredictionsIntro');
-  if (intro) intro.textContent = '';
 
   const list = document.getElementById('matchPredictionsList');
   const cacheKey = String(session.poolId) + '_' + String(matchId);
