@@ -2352,6 +2352,66 @@ function createPhotoCard(playerName, photoUrl) {
   return card;
 }
 
+// Vlag en naam netjes NAAST elkaar boven de grote foto
+function createPlayerHeaderWithFlag(playerName, countryCode, countryName) {
+  const container = document.createElement('div');
+  container.className = 'match-player-header-with-flag';
+  container.style.display = 'flex';
+  container.style.alignItems = 'center';
+  container.style.justifyContent = 'center';
+  container.style.gap = '8px';
+  container.style.marginBottom = '8px';
+
+  if (countryCode) {
+    const flag = document.createElement('img');
+    flag.className = 'player-flag';
+    flag.src = 'https://flagcdn.com/24x18/' + encodeURIComponent(String(countryCode).toLowerCase()) + '.png';
+    flag.alt = '';
+    flag.title = countryName || playerName || '';
+    flag.loading = 'lazy';
+    flag.onerror = function() {
+      flag.style.display = 'none';
+    };
+    container.appendChild(flag);
+  }
+
+  const text = document.createElement('span');
+  text.textContent = playerName || '';
+  text.style.fontWeight = 'bold';
+  text.style.color = '#eef5f0';
+  container.appendChild(text);
+
+  return container;
+}
+
+function createPhotoCardOnly(playerName, photoUrl) {
+  const wrapper = document.createElement('div');
+  
+  const showFallback = () => {
+    const fb = document.createElement('div');
+    fb.className = 'player-photo-fallback';
+    fb.textContent = getPlayerInitials(playerName);
+    wrapper.appendChild(fb);
+  };
+
+  if (photoUrl) {
+    const img = document.createElement('img');
+    img.className = 'player-photo-img';
+    img.src = photoUrl;
+    img.alt = playerName || '';
+    img.loading = 'lazy';
+    img.onerror = function() {
+      img.remove();
+      showFallback();
+    };
+    wrapper.appendChild(img);
+  } else {
+    showFallback();
+  }
+
+  return wrapper;
+}
+
 async function renderMatchPhotos(containerId, match) {
   const container = document.getElementById(containerId);
   if (!container || !match) return;
@@ -2371,10 +2431,19 @@ async function renderMatchPhotos(containerId, match) {
   vs.className = 'player-photo-vs';
   vs.textContent = 'VS';
 
-  container.innerHTML = '';
-  container.appendChild(createPhotoCard(p1, photo1));
+  const card1 = document.createElement('div');
+  card1.className = 'player-photo-card';
+  card1.appendChild(createPlayerHeaderWithFlag(p1, match.player1CountryCode, match.player1Country));
+  card1.appendChild(createPhotoCardOnly(p1, photo1));
+
+  const card2 = document.createElement('div');
+  card2.className = 'player-photo-card';
+  card2.appendChild(createPlayerHeaderWithFlag(p2, match.player2CountryCode, match.player2Country));
+  card2.appendChild(createPhotoCardOnly(p2, photo2));
+
+  container.appendChild(card1);
   container.appendChild(vs);
-  container.appendChild(createPhotoCard(p2, photo2));
+  container.appendChild(card2);
 }
 
 // MEERDERE POULES EN SESSIES
@@ -4293,7 +4362,6 @@ function renderMatchPredictions_(result, list) {
     list.appendChild(probability);
   }
 }
-
 function openMatchPredictions(matchId) {
   const session = getSession();
 
@@ -4316,7 +4384,7 @@ function openMatchPredictions(matchId) {
     return;
   }
 
-selectedMatchForPredictions = match;
+  selectedMatchForPredictions = match;
   currentPage = 'matchPredictions';
 
   hideAllPages();
@@ -4330,8 +4398,9 @@ selectedMatchForPredictions = match;
 
   renderMatchPhotos('matchPredictionsPhotos', match);
 
-const intro = document.getElementById('matchPredictionsIntro');
-  intro.textContent = match.round;
+  // Ronde-intro weglaten zodat het netjes opgeschoond blijft
+  const intro = document.getElementById('matchPredictionsIntro');
+  if (intro) intro.textContent = '';
 
   const list = document.getElementById('matchPredictionsList');
   const cacheKey = String(session.poolId) + '_' + String(matchId);
@@ -4365,8 +4434,6 @@ const intro = document.getElementById('matchPredictionsIntro');
     })
     .getMatchPredictions(session.playerId, matchId);
 }
-
-
 // TERUGKNOPPEN
 
 document.getElementById('backToLeaderboardFromRounds')
