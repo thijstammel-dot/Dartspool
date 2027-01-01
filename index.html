@@ -3354,8 +3354,10 @@ const status = document.createElement('div');
       if (mySavedPredictionForCard.hasPrediction && mySavedPredictionForCard.jokerMultiplier) {
         factor.textContent = 'Jokerfactor: × ' + Number(mySavedPredictionForCard.jokerMultiplier).toFixed(2).replace('.', ',');
       } else {
-        const f1 = Number(mySavedPredictionForCard.jokerMultiplier1 || 0).toFixed(2).replace('.', ',');
-        const f2 = Number(mySavedPredictionForCard.jokerMultiplier2 || 0).toFixed(2).replace('.', ',');
+        const raw1 = mySavedPredictionForCard.jokerMultiplier1;
+        const raw2 = mySavedPredictionForCard.jokerMultiplier2;
+        const f1 = raw1 === null || raw1 === undefined ? 'n.b.' : Number(raw1).toFixed(2).replace('.', ',');
+        const f2 = raw2 === null || raw2 === undefined ? 'n.b.' : Number(raw2).toFixed(2).replace('.', ',');
         factor.textContent = 'Jokerfactor: ' + match.player1 + ' × ' + f1 + ' · ' + match.player2 + ' × ' + f2;
       }
       card.appendChild(factor);
