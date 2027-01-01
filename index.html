@@ -672,6 +672,9 @@ input:focus, select:focus {
 .joker-factor { color: #ffd84d; font-weight: 800; margin-top: 6px; font-size: 14px; }
 .match-card.joker-selected { border: 2px solid #FFD700 !important; box-shadow: 0 0 16px rgba(255,215,0,.24); }
 .joker-mode-hint { margin: 10px 0 14px; padding: 12px; border-radius: 10px; background: #332900; color: #ffe68a; border: 1px solid #d6a900; font-weight: 700; }
+.joker-pick-button { width:100%; margin:10px 0 4px; padding:12px 14px; border:1px solid #ffd700; border-radius:10px; background:linear-gradient(135deg,#fff1a6,#ffd700 55%,#ffbf00); color:#382600; font-weight:900; font-size:14px; box-shadow:0 0 12px rgba(255,215,0,.2); }
+.joker-pick-button.is-selected { background:linear-gradient(135deg,#fff8d7,#ffe36b); border:2px solid #fff0a0; }
+.joker-pick-button:disabled { opacity:.65; cursor:wait; }
 
 .save-prediction {
   width: 100%;
@@ -2022,6 +2025,7 @@ function getActiveRoundFromMatches(matches) {
 
 let currentMatch = null;
 let jokerSelectionMode = false;
+let jokerSavePending = false;
 let selectedScore = null;
 let matchesCache = [];
 let playerMatchesCache = [];
@@ -3025,53 +3029,39 @@ function getJokerMatchId(round) {
   return null;
 }
 
-// Joker wordt direct opgeslagen, onafhankelijk van de voorspelling.
-function setDraftJoker(matchId, round) {
+// Joker direct kiezen met één klik. Tijdens opslaan blokkeren we dubbele verzoeken.
+function setDraftJoker(matchId, round, clickedButton) {
   const session = getSession();
-  if (!session || !session.playerId) return;
+  if (!session || !session.playerId || jokerSavePending) return;
   const targetId = String(matchId || '');
   const roundName = round || currentPage || 'Ronde 1';
-  const button = document.getElementById('jokerModeButton');
-  if (button) button.disabled = true;
+  if (!targetId) return;
+
+  jokerSavePending = true;
+  document.querySelectorAll('.joker-pick-button').forEach(button => {
+    button.disabled = true;
+    if (button === clickedButton) button.textContent = 'JOKER OPSLAAN…';
+  });
 
   google.script.run
     .withSuccessHandler(function() {
-      jokerSelectionMode = false;
-      if (button) button.disabled = false;
       loadPlayerMatches(function() {
-        updateJokerPanel(roundName);
+        jokerSavePending = false;
         renderRound(roundName);
       });
     })
     .withFailureHandler(function(error) {
-      if (button) button.disabled = false;
-      alert(error && error.message ? error.message : 'De joker kon niet worden opgeslagen.');
+      jokerSavePending = false;
+      renderRound(roundName);
+      alert(error && error.message ? error.message : 'De joker kon niet worden opgeslagen. Probeer het opnieuw.');
     })
     .saveJokerSelection(session.playerId, targetId, roundName);
 }
 
 function updateJokerPanel(round) {
-  const button = document.getElementById('jokerModeButton');
-  const status = document.getElementById('jokerSelectionStatus');
-  if (!button || !status) return;
-  const roundMatches = matchesCache.filter(match => (match.round || 'Ronde 1') === round);
-  const roundOpen = roundMatches.length > 0 && roundMatches.every(match => match.roundOpen !== false);
-  const joker = roundMatches.find(match => {
-    const prediction = getMyPrediction(match.id);
-    return prediction && prediction.joker;
-  });
+  // Joker kiezen gebeurt voortaan rechtstreeks op de wedstrijdkaart.
   const control = document.getElementById('jokerControl');
-  if (!roundOpen) {
-    if (control) control.style.display = 'none';
-    return;
-  }
-  if (control) control.style.display = '';
-  button.style.display = '';
-  button.disabled = false;
-  button.classList.toggle('selected', jokerSelectionMode);
-  button.textContent = jokerSelectionMode ? 'KIES NU EEN WEDSTRIJD HIERONDER' : '⭐ KIES JE JOKERWEDSTRIJD';
-  status.textContent = joker ? 'Gekozen: ' + joker.player1 + ' – ' + joker.player2 : 'Nog geen joker gekozen.';
-  if (jokerSelectionMode) status.textContent = 'Tik op de wedstrijd die je als joker wilt inzetten.';
+  if (control) control.style.display = 'none';
 }
 
 function updateSavePredictionButton() {
@@ -3224,12 +3214,6 @@ function renderRound(round) {
   );
 
   updateJokerPanel(round);
-  if (jokerSelectionMode && roundIsOpen) {
-    const hint = document.createElement('div');
-    hint.className = 'joker-mode-hint';
-    hint.textContent = '⭐ Tik op een wedstrijd hieronder om deze als joker te kiezen.';
-    list.appendChild(hint);
-  }
 
   if (!roundIsOpen) {
     const notice = document.createElement('div');
@@ -3306,14 +3290,7 @@ function renderRound(round) {
       );
     }
 
-    // In jokerselectiemodus kiest een tik op de wedstrijd deze als joker.
     const mySavedPredictionForCard = getMyPrediction(match.id);
-    if (isLoggedIn && jokerSelectionMode && roundIsOpen) {
-      card.classList.add('clickable');
-      card.addEventListener('click', function() {
-        setDraftJoker(match.id, round);
-      });
-    }
 
     // Hele kaart klikbaar maken: opent voorspellingen van iedereen als de ronde gesloten is
     if (isLoggedIn && match.roundOpen === false) {
@@ -3342,6 +3319,23 @@ const status = document.createElement('div');
     top.appendChild(name);
     top.appendChild(status);
     card.appendChild(top);
+
+    // Eén duidelijke knop per wedstrijd; geen aparte jokerstand meer nodig.
+    if (isLoggedIn && !played && roundIsOpen) {
+      const jokerButton = document.createElement('button');
+      jokerButton.type = 'button';
+      jokerButton.className = 'joker-pick-button' + (mySavedPredictionForCard && mySavedPredictionForCard.joker ? ' is-selected' : '');
+      jokerButton.textContent = mySavedPredictionForCard && mySavedPredictionForCard.joker
+        ? '⭐ JOUW JOKER' : '⭐ KIES ALS JOKER';
+      jokerButton.disabled = jokerSavePending;
+      jokerButton.addEventListener('click', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        if (mySavedPredictionForCard && mySavedPredictionForCard.joker) return;
+        setDraftJoker(match.id, round, jokerButton);
+      });
+      card.appendChild(jokerButton);
+    }
 
     if (mySavedPredictionForCard && mySavedPredictionForCard.joker) {
       card.classList.add('joker-selected');
@@ -3422,7 +3416,7 @@ const status = document.createElement('div');
         showPage('poules');
       });
       card.appendChild(button);
-    } else if (!played && match.roundOpen !== false && !jokerSelectionMode) {
+    } else if (!played && match.roundOpen !== false) {
       const button = document.createElement('button');
       button.textContent = (hasSavedPrediction || hasDraftPrediction)
         ? 'BEKIJK / AANPASSEN'
@@ -3567,16 +3561,6 @@ function renderScoreOptions(match, target, readOnly = false) {
 }
 
 
-
-// JOKERSELECTIE ACTIVEREN/ANNULEREN
-document.getElementById('jokerModeButton').addEventListener('click', function() {
-  const round = currentPage;
-  const roundMatches = matchesCache.filter(match => (match.round || 'Ronde 1') === round);
-  if (!roundMatches.length || roundMatches.some(match => match.roundOpen === false)) return;
-  jokerSelectionMode = !jokerSelectionMode;
-  updateJokerPanel(round);
-  renderRound(round);
-});
 
 // ALLE TIJDELIJKE VOORSPELLINGEN IN ÉÉN KEER OPSLAAN
 
