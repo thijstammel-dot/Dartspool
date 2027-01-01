@@ -1783,11 +1783,6 @@ body.records-mode #activePoolBar {
       <div id="cd-sub" class="countdown-sub"></div>
     </div>
 
-    <div class="joker-control" id="jokerControl">
-      <p><strong>⭐ JOKER</strong> — Kies één wedstrijd in deze ronde. Bij een goed voorspelde winnaar worden al je punten voor die wedstrijd vermenigvuldigd.</p>
-      <button type="button" class="joker-button" id="jokerModeButton">⭐ KIES JE JOKERWEDSTRIJD</button>
-      <div id="jokerSelectionStatus" style="margin-top:8px;font-weight:700;">Nog geen joker gekozen.</div>
-    </div>
     <div id="roundMatchList">Wedstrijden laden...</div>
   </section>
 
@@ -3059,9 +3054,9 @@ function setDraftJoker(matchId, round, clickedButton) {
 }
 
 function updateJokerPanel(round) {
-  // Joker kiezen gebeurt voortaan rechtstreeks op de wedstrijdkaart.
+  // Jokerkeuze staat uitsluitend op de afzonderlijke wedstrijdkaarten.
   const control = document.getElementById('jokerControl');
-  if (control) control.style.display = 'none';
+  if (control) control.remove();
 }
 
 function updateSavePredictionButton() {
