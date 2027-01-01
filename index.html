@@ -645,6 +645,37 @@ input:focus, select:focus {
   padding: 16px;
 }
 
+/* JOKERSELECTIE */
+.joker-control {
+  margin-top: 18px;
+  padding: 16px;
+  border: 1px solid #536a3e;
+  border-radius: 12px;
+  background: #202d22;
+}
+.joker-control p {
+  margin: 0 0 10px;
+  color: #c8d6cd;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.joker-button {
+  width: 100%;
+  margin-top: 0;
+  background: #46552b;
+  border: 1px solid #849b4b;
+  color: #f5f8e9;
+}
+.joker-button:hover { background: #596b35; }
+.joker-button.selected {
+  background: #8a6a20;
+  border-color: #d7b34d;
+  color: #fff8df;
+}
+.joker-button:disabled {
+  opacity: 0.45;
+}
+
 .save-prediction {
   width: 100%;
   margin-top: 24px;
@@ -1763,6 +1794,10 @@ body.records-mode #activePoolBar {
       <p><strong>Kies de verwachte uitslag:</strong></p>
       <div class="score-grid" id="scoreOptions"></div>
       <div id="selectedScoreText" class="match-prediction"></div>
+      <div class="joker-control">
+        <p>Je mag per ronde één joker kiezen. Bij een goede voorspelde winnaar worden je volledige punten vermenigvuldigd met de jokerfactor.</p>
+        <button type="button" class="joker-button" id="jokerButton" disabled>⭐ KIES DEZE WEDSTRIJD ALS JOKER</button>
+      </div>
       <div class="draft-status">Je voorspellingen worden eerst tijdelijk bewaard. Je kunt alles samen opslaan met de knop hieronder.</div>
       <button class="save-prediction" id="savePredictionButton" disabled>ALLES OPSLAAN</button>
       <div id="predictionMessage" class="message"></div>
@@ -2158,7 +2193,7 @@ function getPlayerInitials(name) {
   'David Munyua': 'fotos/Munyua.png',
   'Ben Robb': 'fotos/Robb.png',
   'Brody Klinge': 'fotos/Klinge.png',
-  'Raymond Smith': 'fotos/Raymond Smith.png',
+  'Raymond Smith': 'fotos/Smith.png',
   'Mal Cuming': 'fotos/Cuming.png',
   'Cor Dekker': 'fotos/Dekker.png',
   'Daniel Larsson': 'fotos/Larsson.png',
@@ -2207,7 +2242,7 @@ function getPlayerInitials(name) {
   'Lukas Wenig': 'fotos/Wenig.png',
   'Raymond van Barneveld': 'fotos/VanBarneveld.png',
   'Ian White': 'fotos/White.png',
-  'Jimmy van Schie': 'fotos/Jimmy van Schie.webp',
+  'Jimmy van Schie': 'fotos/VanSchie.png',
   'Darryl Pilgrim': 'fotos/Pilgrim.png',
   'Mario Vandenbogaerde': 'fotos/Vandenbogaerde.png',
   'Christian Kist': 'fotos/Kist.png',
@@ -2241,7 +2276,7 @@ function getPlayerInitials(name) {
   'Jeffrey de Graaf': 'fotos/DeGraaf.png',
   'Justin Hood': 'fotos/Hood.png',
   'Karel Sedlacek': 'fotos/Sedlacek.png',
-  'Michael Smith': 'fotos/Michael Smith.png',
+  'Michael Smith': 'fotos/Smith.png',
   'Peter Wright': 'fotos/Wright.png',
   'Mike De Decker': 'fotos/DeDecker.png',
   'Ricardo Pietreczko': 'fotos/Pietreczko.png',
@@ -2249,7 +2284,7 @@ function getPlayerInitials(name) {
   'Joe Cullen': 'fotos/Cullen.png',
   'Daryl Gurney': 'fotos/Gurney.png',
   'Niko Springer': 'fotos/Springer.png',
-  "William O'Connor": 'fotos/Connor.png',
+  "William O'Connor": 'fotos/OConnor.png',
   'Andrew Gilding': 'fotos/Gilding.png',
   'Niels Zonneveld': 'fotos/Zonneveld.png',
   'Cameron Menzies': 'fotos/Menzies.png',
@@ -2270,7 +2305,7 @@ function getPlayerInitials(name) {
   'Stephen Bunting': 'fotos/Bunting.png',
   'Nathan Aspinall': 'fotos/Aspinall.png',
   'James Wade': 'fotos/Wade.png',
-  'Ross Smith': 'fotos/Ross Smith.png',
+  'Ross Smith': 'fotos/Smith.png',
   'Michael van Gerwen': 'fotos/VanGerwen.png',
   'Jonny Clayton': 'fotos/Clayton.png',
   'Luke Humphries': 'fotos/Humphries.png',
@@ -2950,10 +2985,17 @@ function getDraftPrediction(matchId) {
 }
 
 function updateDraftPrediction(matchId, score) {
-  draftPredictions[String(matchId)] = {
-    matchId: String(matchId),
+  const key = String(matchId);
+  const existingDraft = draftPredictions[key];
+  const saved = getMyPrediction(matchId);
+
+  draftPredictions[key] = {
+    matchId: key,
     sets1: Number(score.sets1),
-    sets2: Number(score.sets2)
+    sets2: Number(score.sets2),
+    joker: existingDraft && typeof existingDraft.joker === 'boolean'
+      ? existingDraft.joker
+      : !!(saved && saved.joker)
   };
   persistDraftPredictions();
 }
@@ -2963,16 +3005,109 @@ function clearDraftPredictions() {
   persistDraftPredictions();
 }
 
+// Bepaal welke wedstrijd momenteel de joker van deze ronde heeft.
+function getJokerMatchId(round) {
+  const roundMatches = matchesCache.filter(match =>
+    (match.round || 'Ronde 1') === round
+  );
+
+  for (const match of roundMatches) {
+    const key = String(match.id);
+    const draft = draftPredictions[key];
+    if (draft && typeof draft.joker === 'boolean') {
+      if (draft.joker) return key;
+      continue;
+    }
+
+    const saved = getMyPrediction(match.id);
+    if (saved && saved.joker) return key;
+  }
+
+  return null;
+}
+
+// Zet de joker op één wedstrijd en haal hem weg bij de vorige wedstrijd.
+function setDraftJoker(matchId) {
+  if (!currentMatch) return;
+
+  const round = currentMatch.round || 'Ronde 1';
+  const targetId = String(matchId);
+  const currentJokerId = getJokerMatchId(round);
+  const selectingSame = currentJokerId === targetId;
+
+  matchesCache
+    .filter(match => (match.round || 'Ronde 1') === round)
+    .forEach(match => {
+      const key = String(match.id);
+      const draft = draftPredictions[key];
+      const saved = getMyPrediction(match.id);
+      const isTarget = key === targetId;
+
+      // Alleen wedstrijden aanpassen die de oude joker zijn of de nieuwe joker worden.
+      if (key !== currentJokerId && !isTarget) return;
+
+      const score = draft
+        ? { sets1: draft.sets1, sets2: draft.sets2 }
+        : saved && hasPrediction(saved)
+          ? {
+              sets1: Number(saved.predictedSets1),
+              sets2: Number(saved.predictedSets2)
+            }
+          : null;
+
+      if (!score) return;
+
+      draftPredictions[key] = {
+        matchId: key,
+        sets1: Number(score.sets1),
+        sets2: Number(score.sets2),
+        joker: !selectingSame && isTarget
+      };
+    });
+
+  persistDraftPredictions();
+  updateJokerButton();
+  updateSavePredictionButton();
+  renderRound(round);
+}
+
+function updateJokerButton() {
+  const button = document.getElementById('jokerButton');
+  if (!button || !currentMatch) return;
+
+  const round = currentMatch.round || 'Ronde 1';
+  const jokerId = getJokerMatchId(round);
+  const selected = jokerId === String(currentMatch.id);
+  const saved = getMyPrediction(currentMatch.id);
+  const draft = getDraftPrediction(currentMatch.id);
+  const hasScore = !!selectedScore || !!draft ||
+    (saved && hasPrediction(saved));
+  const isClosed = currentMatch.status === 'Gespeeld' ||
+    currentMatch.roundOpen === false;
+
+  button.classList.toggle('selected', selected);
+  button.textContent = selected
+    ? '⭐ JOKER GEKOZEN — TIK OM WEG TE HALEN'
+    : '⭐ KIES DEZE WEDSTRIJD ALS JOKER';
+  button.disabled = isClosed || !hasScore;
+}
+
+function updateSavePredictionButton() {
+  const button = document.getElementById('savePredictionButton');
+  if (!button) return;
+  const count = Object.keys(draftPredictions).length;
+  button.textContent = count > 0 ? 'ALLES OPSLAAN (' + count + ')' : 'ALLES OPSLAAN';
+  button.disabled = count === 0;
+}
+
 function handleDraftScoreSelected(option) {
   if (!currentMatch) return;
 
   selectedScore = option;
   updateDraftPrediction(currentMatch.id, option);
 
-  const button = document.getElementById('savePredictionButton');
-  const count = Object.keys(draftPredictions).length;
-  button.textContent = 'ALLES OPSLAAN (' + count + ')';
-  button.disabled = false;
+  updateSavePredictionButton();
+  updateJokerButton();
 
   const message = document.getElementById('predictionMessage');
   message.className = 'message';
@@ -3349,6 +3484,7 @@ function openPrediction(matchId, readOnly = false) {
   }
 
   renderScoreOptions(match, target, isReadOnly);
+  updateJokerButton();
   currentPage = 'prediction';
 
   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -3412,6 +3548,14 @@ function renderScoreOptions(match, target, readOnly = false) {
       'Klik op een uitslag om deze te kiezen.';
   }
 }
+
+
+// JOKER KIEZEN OF WEGHALEN
+document.getElementById('jokerButton')
+  .addEventListener('click', function() {
+    if (!currentMatch || this.disabled) return;
+    setDraftJoker(currentMatch.id);
+  });
 
 
 // ALLE TIJDELIJKE VOORSPELLINGEN IN ÉÉN KEER OPSLAAN
