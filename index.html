@@ -5385,24 +5385,24 @@ function renderRobotStatsUI() {
   document.getElementById('robotTotalRobotLegs').textContent = totals.robotLegs || 0;
 
   // 3. Beste en Slechtste Sessie berekenen over alle sessies heen
-  const sessions = robotDataCache.sessions || [];
+const sessions = robotDataCache.sessions || [];
   const levelSessions = sessions.filter(s => Number(s.niveau) === Number(currentRobotLevel));
 
-  if (sessions.length > 0) {
-    const sortedByDiff = [...sessions].sort((a, b) => b.verschil - a.verschil);
+  if (levelSessions.length > 0) {
+    const sortedByDiff = [...levelSessions].sort((a, b) => b.verschil - a.verschil);
     const best = sortedByDiff[0];
     const worst = sortedByDiff[sortedByDiff.length - 1];
 
+    // Alleen de score en het verschil tonen
     document.getElementById('robotBestSessionInfo').innerHTML = 
-  `<strong>${best.spelerLegs} - ${best.robotLegs}</strong> (Verschil: +${best.verschil})<br><small class="muted">${best.datum}</small>`;
+      `<strong>${best.spelerLegs} - ${best.robotLegs}</strong> (Verschil: +${best.verschil})`;
     
     document.getElementById('robotWorstSessionInfo').innerHTML = 
-      `Niveau ${worst.niveau} — <strong>${worst.spelerLegs} - ${worst.robotLegs}</strong><br><small class="muted">${worst.datum}</small>`;
+      `<strong>${worst.spelerLegs} - ${worst.robotLegs}</strong> (Verschil: ${worst.verschil})`;
   } else {
     document.getElementById('robotBestSessionInfo').textContent = 'Nog geen sessies gespeeld';
     document.getElementById('robotWorstSessionInfo').textContent = 'Nog geen sessies gespeeld';
   }
-
   // 4. Render sessielijst voor het actieve niveau
   const listContainer = document.getElementById('robotSessionsList');
   listContainer.innerHTML = '';
