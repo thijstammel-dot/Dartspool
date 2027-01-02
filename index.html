@@ -2029,6 +2029,17 @@ body.records-mode #activePoolBar {
     </div>
   </div>
 </div>
+  function goBackToMyRecords() {
+  const robotPage = document.getElementById('robotStatsPage');
+  if (robotPage) robotPage.classList.add('hidden');
+
+  // Open de records van de actieve speler direct weer netjes
+  if (activeRecordPlayer) {
+    openRecordsDetail(activeRecordPlayer);
+  } else {
+    openRecordsOverview();
+  }
+}
 </main>
 
 <footer>DartsPool 2027 · Gemaakt voor dartsliefhebbers</footer>
