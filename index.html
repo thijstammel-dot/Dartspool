@@ -1740,10 +1740,6 @@ body.records-mode #activePoolBar {
     <button type="button" id="editRecordBtn" class="record-edit-btn hidden">🔒 Records bewerken</button>
   </div>
 
-  <!-- De knop voor de robot-statistieken -->
-  <div class="card" style="margin-bottom: 15px;">
-    <button type="button" class="button primary-btn" onclick="openRobotStatsScreen()" style="width: 100%;">🤖 Dartscomputer Statistieken</button>
-  </div>
 
   <p class="muted" id="recordsSubtitle">Kies Hall of Fame of een deelnemer.</p>
 
@@ -5154,7 +5150,8 @@ function renderRecordsView() {
     : '🔒 Records bewerken';
 
   const playerRecords = recordsDataCache.byPlayer[activeRecordPlayer] || {};
-  gridEl.innerHTML = recordsDataCache.categories.map(cfg => {
+  
+  let html = recordsDataCache.categories.map(cfg => {
     const entry = playerRecords[cfg.key];
     return `
       <div class="record-card">
@@ -5165,6 +5162,24 @@ function renderRecordsView() {
       </div>
     `;
   }).join('');
+
+  // 👇 CONTROLEER OF DIT JOUW EIGEN RECORDSET IS
+  const session = getSession();
+  const isOwnRecords = session && session.playerName && activeRecordPlayer &&
+    (activeRecordPlayer.toLowerCase() === session.playerName.toLowerCase());
+
+  // Als het jouw eigen records zijn, voegen we de robot-knop onderaan toe in de grid
+  if (isOwnRecords) {
+    html += `
+      <div class="card" style="grid-column: 1 / -1; margin-top: 20px; text-align: center;">
+        <button type="button" class="button primary-btn" onclick="openRobotStatsScreen()" style="width: 100%;">
+          🤖 Dartscomputer Statistieken
+        </button>
+      </div>
+    `;
+  }
+
+  gridEl.innerHTML = html;
 }
 
 (function initSideMenuAndRecords() {
