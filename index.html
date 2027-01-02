@@ -1729,8 +1729,10 @@ body.records-mode #activePoolBar {
   <button type="button" class="side-menu-item" id="menuGoPool">DartsPool 2027</button>
   <button type="button" class="side-menu-item" id="menuGoRecords">Persoonlijke records</button>
 </aside>
+  <button type="button" class="side-menu-item" id="menuGoRobotStats">Dartscomputer Statistieken</button>
 
 <main class="content">
+  
 <section id="recordsPage" class="hidden">
   <button type="button" class="back-button hidden" id="backToRecordsOverview">← TERUG NAAR OVERZICHT</button>
 
@@ -1934,7 +1936,98 @@ body.records-mode #activePoolBar {
       </div>
     </div>
   </section>
+<!-- ================================= -->
+<!-- DARTSCOMPUTER STATISTIEKEN SCHERM -->
+<!-- ================================= -->
+<section id="robotStatsPage" class="hidden">
+  <button class="back-button" onclick="showPage(currentPage)">← TERUG</button>
+  <h2 class="section-title">🤖 Dartscomputer Statistieken</h2>
 
+  <!-- Niveaus navigatie (1 t/m 8) -->
+  <div class="round-filter-buttons" id="robotLevelButtons"></div>
+
+  <!-- Samenvatting van het geselecteerde niveau -->
+  <div class="card">
+    <h3 id="robotActiveLevelTitle">Niveau 3</h3>
+    <div class="robot-totals-grid" style="display: flex; gap: 20px; margin-top: 15px;">
+      <div class="stat-box" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
+        <span class="muted" style="display: block; font-size: 0.9rem;">Jouw gewonnen legs</span>
+        <span class="stat-value" id="robotTotalPlayerLegs" style="font-size: 1.8rem; font-weight: bold; color: #4ade80;">0</span>
+      </div>
+      <div class="stat-box" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
+        <span class="muted" style="display: block; font-size: 0.9rem;">Robot gewonnen legs</span>
+        <span class="stat-value" id="robotTotalRobotLegs" style="font-size: 1.8rem; font-weight: bold; color: #f87171;">0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Beste en Slechtste Sessie -->
+  <div class="robot-records-grid" style="display: flex; gap: 15px; margin-bottom: 20px;">
+    <div class="card" style="flex: 1; margin-top: 0;">
+      <h4 style="color: #4ade80; margin-bottom: 8px;">🏆 Beste Sessie</h4>
+      <div id="robotBestSessionInfo">Nog geen sessies gespeeld</div>
+    </div>
+    <div class="card" style="flex: 1; margin-top: 0;">
+      <h4 style="color: #f87171; margin-bottom: 8px;">⚠️ Slechtste Sessie</h4>
+      <div id="robotWorstSessionInfo">Nog geen sessies gespeeld</div>
+    </div>
+  </div>
+
+  <!-- Knop om een sessie toe te voegen -->
+  <div class="card" style="text-align: center;">
+    <button class="button primary-btn" onclick="openRobotSessionModal()" style="width: 100%;">+ Nieuwe Sessie Toevoegen</button>
+  </div>
+
+  <!-- Lijst met alle gespeelde sessies -->
+  <div class="card">
+    <h3>Geschiedenis Sessies</h3>
+    <div id="robotSessionsList">
+      <p class="empty">Nog geen sessies ingevoerd.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Modal voor invoeren / bewerken van een sessie -->
+<div id="robotSessionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center;">
+  <div class="card" style="max-width: 400px; width: 90%; margin: auto; position: relative; top: 15vh;">
+    <h3 id="robotModalTitle">Sessie Toevoegen</h3>
+    <input type="hidden" id="robotEditSessionId" value="">
+    
+    <div class="form-group" style="margin-bottom: 15px;">
+      <label>Niveau (1 t/m 8):</label>
+      <select id="robotModalLevel" class="input-field" style="width: 100%; padding: 8px; margin-top: 5px;">
+        <option value="1">Niveau 1</option>
+        <option value="2">Niveau 2</option>
+        <option value="3" selected>Niveau 3 (Standaard)</option>
+        <option value="4">Niveau 4</option>
+        <option value="5">Niveau 5</option>
+        <option value="6">Niveau 6</option>
+        <option value="7">Niveau 7</option>
+        <option value="8">Niveau 8</option>
+      </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 15px;">
+      <label>Jouw gewonnen legs:</label>
+      <input type="number" id="robotModalPlayerLegs" class="input-field" min="0" value="0" style="width: 100%; padding: 8px; margin-top: 5px;">
+    </div>
+
+    <div class="form-group" style="margin-bottom: 15px;">
+      <label>Robot gewonnen legs:</label>
+      <input type="number" id="robotModalRobotLegs" class="input-field" min="0" value="0" style="width: 100%; padding: 8px; margin-top: 5px;">
+    </div>
+
+    <div class="form-group" style="margin-bottom: 20px;">
+      <label>Je persoonlijke code:</label>
+      <input type="password" id="robotModalCode" class="input-field" placeholder="Jouw code" style="width: 100%; padding: 8px; margin-top: 5px;">
+    </div>
+
+    <div class="modal-buttons" style="display: flex; gap: 10px;">
+      <button class="button secondary-btn" onclick="closeRobotSessionModal()" style="flex: 1;">Annuleren</button>
+      <button class="button primary-btn" onclick="submitRobotSession()" style="flex: 1;">Opslaan</button>
+    </div>
+  </div>
+</div>
 </main>
 
 <footer>DartsPool 2027 · Gemaakt voor dartsliefhebbers</footer>
@@ -5184,7 +5277,188 @@ function renderRecordsView() {
     });
   }
 })();
+// ==========================================
+// DARTSCOMPUTER STATISTIEKEN LOGICA
+// ==========================================
 
+let robotDataCache = { sessions: [], levelTotals: {} };
+let currentRobotLevel = 3; // Standaard openen op niveau 3
+
+// Koppel de menuknop
+document.addEventListener('DOMContentLoaded', function() {
+  const menuRobotBtn = document.getElementById('menuGoRobotStats');
+  if (menuRobotBtn) {
+    menuRobotBtn.addEventListener('click', function() {
+      // Sluit menu indien open
+      const menu = document.getElementById('sideMenu');
+      const overlay = document.getElementById('sideMenuOverlay');
+      if (menu) menu.classList.add('hidden');
+      if (overlay) overlay.classList.add('hidden');
+
+      openRobotStatsScreen();
+    });
+  }
+});
+
+function openRobotStatsScreen() {
+  // Verberg alle andere pagina's
+  const pages = [
+    'roundPage', 'predictionPage', 'leaderboardPage', 'playerRoundsPage',
+    'playerPredictionsPage', 'matchPredictionsPage', 'statisticsPage',
+    'poulesPage', 'myPoolsPage', 'recordsPage', 'robotStatsPage'
+  ];
+  pages.forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('hidden');
+  });
+
+  // Toon robot scherm
+  const robotPage = document.getElementById('robotStatsPage');
+  if (robotPage) robotPage.classList.remove('hidden');
+
+  loadRobotData();
+}
+
+function loadRobotData() {
+  const session = getSession();
+  if (!session || !session.playerName) {
+    alert('Log eerst in om je robot-statistieken te bekijken.');
+    return;
+  }
+
+  google.script.run
+    .withSuccessHandler(function(data) {
+      robotDataCache = data || { sessions: [], levelTotals: {} };
+      renderRobotStatsUI();
+    })
+    .withFailureHandler(function(err) {
+      alert('Kon robot statistieken niet laden: ' + (err.message || err));
+    })
+    .getPlayerRobotData(session.playerName);
+}
+
+function renderRobotStatsUI() {
+  // 1. Render de niveau knoppen (1 t/m 8)
+  const btnContainer = document.getElementById('robotLevelButtons');
+  if (!btnContainer) return;
+  btnContainer.innerHTML = '';
+  
+  for (let i = 1; i <= 8; i++) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = (i === currentRobotLevel ? 'active' : '');
+    btn.textContent = 'Niveau ' + i;
+    btn.addEventListener('click', function() {
+      currentRobotLevel = i;
+      renderRobotStatsUI();
+    });
+    btnContainer.appendChild(btn);
+  }
+
+  // 2. Update totalen voor het geselecteerde niveau
+  document.getElementById('robotActiveLevelTitle').textContent = 'Niveau ' + currentRobotLevel;
+  const totals = robotDataCache.levelTotals && robotDataCache.levelTotals[currentRobotLevel] 
+    ? robotDataCache.levelTotals[currentRobotLevel] 
+    : { spelerLegs: 0, robotLegs: 0 };
+    
+  document.getElementById('robotTotalPlayerLegs').textContent = totals.spelerLegs || 0;
+  document.getElementById('robotTotalRobotLegs').textContent = totals.robotLegs || 0;
+
+  // 3. Beste en Slechtste Sessie berekenen over alle sessies heen
+  const sessions = robotDataCache.sessions || [];
+  const levelSessions = sessions.filter(s => Number(s.niveau) === Number(currentRobotLevel));
+
+  if (sessions.length > 0) {
+    const sortedByDiff = [...sessions].sort((a, b) => b.verschil - a.verschil);
+    const best = sortedByDiff[0];
+    const worst = sortedByDiff[sortedByDiff.length - 1];
+
+    document.getElementById('robotBestSessionInfo').innerHTML = 
+      `Niveau ${best.niveau} — <strong>${best.spelerLegs} - ${best.robotLegs}</strong><br><small class="muted">${best.datum}</small>`;
+    
+    document.getElementById('robotWorstSessionInfo').innerHTML = 
+      `Niveau ${worst.niveau} — <strong>${worst.spelerLegs} - ${worst.robotLegs}</strong><br><small class="muted">${worst.datum}</small>`;
+  } else {
+    document.getElementById('robotBestSessionInfo').textContent = 'Nog geen sessies gespeeld';
+    document.getElementById('robotWorstSessionInfo').textContent = 'Nog geen sessies gespeeld';
+  }
+
+  // 4. Render sessielijst voor het actieve niveau
+  const listContainer = document.getElementById('robotSessionsList');
+  listContainer.innerHTML = '';
+
+  if (levelSessions.length === 0) {
+    listContainer.innerHTML = '<p class="empty">Nog geen sessies gespeeld op niveau ' + currentRobotLevel + '.</p>';
+    return;
+  }
+
+  levelSessions.forEach(s => {
+    const item = document.createElement('div');
+    item.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1);';
+    item.innerHTML = `
+      <div>
+        <strong>${s.spelerLegs} - ${s.robotLegs}</strong> (Verschil: ${s.verschil > 0 ? '+' + s.verschil : s.verschil})
+        <br><small class="muted">${s.datum}</small>
+      </div>
+      <button class="button secondary-btn" style="padding: 5px 10px; font-size: 0.85rem;" onclick="openRobotSessionModal('${s.sessionId}', ${s.niveau}, ${s.spelerLegs}, ${s.robotLegs})">Bewerken</button>
+    `;
+    listContainer.appendChild(item);
+  });
+}
+
+function openRobotSessionModal(sessionId = '', level = currentRobotLevel, pLegs = 0, rLegs = 0) {
+  document.getElementById('robotEditSessionId').value = sessionId;
+  document.getElementById('robotModalLevel').value = level;
+  document.getElementById('robotModalPlayerLegs').value = pLegs;
+  document.getElementById('robotModalRobotLegs').value = rLegs;
+  document.getElementById('robotModalCode').value = '';
+  document.getElementById('robotModalTitle').textContent = sessionId ? 'Sessie Bewerken' : 'Nieuwe Sessie Toevoegen';
+  
+  document.getElementById('robotSessionModal').style.display = 'flex';
+}
+
+function closeRobotSessionModal() {
+  document.getElementById('robotSessionModal').style.display = 'none';
+}
+
+function submitRobotSession() {
+  const session = getSession();
+  if (!session || !session.playerName) return;
+
+  const sessionId = document.getElementById('robotEditSessionId').value;
+  const level = Number(document.getElementById('robotModalLevel').value);
+  const pLegs = Number(document.getElementById('robotModalPlayerLegs').value);
+  const rLegs = Number(document.getElementById('robotModalRobotLegs').value);
+  const code = document.getElementById('robotModalCode').value;
+
+  if (isNaN(pLegs) || isNaN(rLegs) || pLegs < 0 || rLegs < 0) {
+    alert('Vul geldige leg-aantallen in.');
+    return;
+  }
+
+  const handler = function(updatedData) {
+    robotDataCache = updatedData;
+    currentRobotLevel = level;
+    closeRobotSessionModal();
+    renderRobotStatsUI();
+  };
+
+  const errorHandler = function(err) {
+    alert('Fout bij opslaan: ' + (err.message || err));
+  };
+
+  if (sessionId) {
+    google.script.run
+      .withSuccessHandler(handler)
+      .withFailureHandler(errorHandler)
+      .updateRobotSession(session.playerName, sessionId, level, pLegs, rLegs, code);
+  } else {
+    google.script.run
+      .withSuccessHandler(handler)
+      .withFailureHandler(errorHandler)
+      .saveRobotSession(session.playerName, level, pLegs, rLegs, code);
+  }
+}
 </script>
 
 </body>
