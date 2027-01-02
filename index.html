@@ -5385,20 +5385,21 @@ function renderRobotStatsUI() {
     btnContainer.appendChild(btn);
   }
 
-  // 3. Pas de titels en totalen aan op basis van de modus
+// 3. Pas de titels en totalen aan op basis van de modus
   const isDerbyMode = (currentRobotLevel === 0);
   
-  // Aangepast naar Derby van het huis
-  document.getElementById('robotActiveLevelTitle').textContent = isDerbyMode ? 'Derby van het huis (Sets)' : 'Niveau ' + currentRobotLevel;
+  // Titel boven de knoppen/totalen
+  document.getElementById('robotActiveLevelTitle').textContent = isDerbyMode ? 'Derby van het huis' : 'Niveau ' + currentRobotLevel;
   
   const totals = robotDataCache.levelTotals && robotDataCache.levelTotals[currentRobotLevel] 
     ? robotDataCache.levelTotals[currentRobotLevel] 
     : { spelerLegs: 0, robotLegs: 0 };
     
+  // Pas de labels of koppen aan indien nodig, of vul de totalen in
   document.getElementById('robotTotalPlayerLegs').textContent = totals.spelerLegs || 0;
   document.getElementById('robotTotalRobotLegs').textContent = totals.robotLegs || 0;
 
-  // 4. Beste en Slechtste Wedstrijd berekenen
+  // 4. Beste en Slechtste Wedstrijd/Sessie berekenen
   const sessions = robotDataCache.sessions || [];
   const levelSessions = sessions.filter(s => Number(s.niveau) === Number(currentRobotLevel));
 
@@ -5410,15 +5411,16 @@ function renderRobotStatsUI() {
     const bestDate = best.datum ? best.datum.split(' ')[0] : '';
     const worstDate = worst.datum ? worst.datum.split(' ')[0] : '';
 
-    const labelType = isDerbyMode ? 'Sets' : 'Legs';
+    // Dynamisch label: in Derbymodus tonen we 'sets tegenstander', anders 'legs'
+    const scoreTextBest = isDerbyMode ? `${best.spelerLegs} - ${best.robotLegs} sets` : `${best.spelerLegs} - ${best.robotLegs} legs`;
+    const scoreTextWorst = isDerbyMode ? `${worst.spelerLegs} - ${worst.robotLegs} sets` : `${worst.spelerLegs} - ${worst.robotLegs} legs`;
 
     document.getElementById('robotBestSessionInfo').innerHTML = 
-      `<strong>${best.spelerLegs} - ${best.robotLegs}</strong> (${labelType}, Verschil: +${best.verschil})<br><small class="muted">${bestDate}</small>`;
+      `<strong>${scoreTextBest}</strong> (Verschil: +${best.verschil})<br><small class="muted">${bestDate}</small>`;
     
     document.getElementById('robotWorstSessionInfo').innerHTML = 
-      `<strong>${worst.spelerLegs} - ${worst.robotLegs}</strong> (${labelType}, Verschil: ${worst.verschil})<br><small class="muted">${worstDate}</small>`;
+      `<strong>${scoreTextWorst}</strong> (Verschil: ${worst.verschil})<br><small class="muted">${worstDate}</small>`;
   } else {
-    // Aangepast naar Derby van het huis
     document.getElementById('robotBestSessionInfo').textContent = isDerbyMode ? 'Nog geen Derby van het huis gespeeld' : 'Nog geen sessies gespeeld';
     document.getElementById('robotWorstSessionInfo').textContent = isDerbyMode ? 'Nog geen Derby van het huis gespeeld' : 'Nog geen sessies gespeeld';
   }
@@ -5428,7 +5430,6 @@ function renderRobotStatsUI() {
   listContainer.innerHTML = '';
 
   if (levelSessions.length === 0) {
-    // Aangepast naar Derby van het huis
     const emptyText = isDerbyMode ? 'Nog geen wedstrijden gespeeld in de Derby van het huis.' : 'Nog geen sessies gespeeld op niveau ' + currentRobotLevel + '.';
     listContainer.innerHTML = `<p class="empty">${emptyText}</p>`;
     return;
@@ -5437,7 +5438,11 @@ function renderRobotStatsUI() {
   levelSessions.forEach(session => {
     const cleanDate = session.datum ? session.datum.split(' ')[0] : '';
     const diffText = session.verschil >= 0 ? '+' + session.verschil : session.verschil;
-    const scoreLabel = isDerbyMode ? `${session.spelerLegs} - ${session.robotLegs} sets` : `${session.spelerLegs} - ${session.robotLegs} legs`;
+    
+    // Hier passen we de tekst aan: 'sets tegenstander' in plaats van 'robot legs'
+    const scoreLabel = isDerbyMode 
+      ? `Jij ${session.spelerLegs} - ${session.robotLegs} Tegenstander (sets)` 
+      : `${session.spelerLegs} - ${session.robotLegs} legs`;
 
     const item = document.createElement('div');
     item.className = 'session-item';
