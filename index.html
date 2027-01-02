@@ -5362,17 +5362,23 @@ function renderRobotStatsUI() {
   if (!btnContainer) return;
   btnContainer.innerHTML = '';
   
-  // 1. Voeg eerst de speciale knop toe voor de Derby van het huis (Niveau 0)
-  const dadBtn = document.createElement('button');
-  dadBtn.type = 'button';
-  dadBtn.className = (currentRobotLevel === 0 ? 'active' : '');
-  dadBtn.textContent = '🔥 Derby van het huis';
-  dadBtn.addEventListener('click', function() {
-    currentRobotLevel = 0;
-    renderRobotStatsUI();
-  });
-  btnContainer.appendChild(dadBtn);
+  // 1. Controleer of de ingelogde gebruiker Thijs of Bas is
+  const session = getSession();
+  const playerName = session && session.playerName ? session.playerName.toLowerCase() : '';
+  const allowedDerbyPlayers = ['thijs', 'bas'];
 
+  // Als Thijs of Bas is ingelogd, tonen we de Derby van het huis knop
+  if (allowedDerbyPlayers.includes(playerName)) {
+    const dadBtn = document.createElement('button');
+    dadBtn.type = 'button';
+    dadBtn.className = (currentRobotLevel === 0 ? 'active' : '');
+    dadBtn.textContent = '🔥 Derby van het huis';
+    dadBtn.addEventListener('click', function() {
+      currentRobotLevel = 0;
+      renderRobotStatsUI();
+    });
+    btnContainer.appendChild(dadBtn);
+  }
   // 2. Render daarna de normale robot-niveaus (1 t/m 8)
   for (let i = 1; i <= 8; i++) {
     const btn = document.createElement('button');
