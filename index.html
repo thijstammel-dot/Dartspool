@@ -5356,13 +5356,23 @@ function loadRobotData() {
     })
     .getPlayerRobotData(session.playerName);
 }
-
 function renderRobotStatsUI() {
-  // 1. Render de niveau knoppen (1 t/m 8)
   const btnContainer = document.getElementById('robotLevelButtons');
   if (!btnContainer) return;
   btnContainer.innerHTML = '';
   
+  // 1. Voeg eerst de speciale knop toe voor de Derby van het huis (Niveau 0)
+  const dadBtn = document.createElement('button');
+  dadBtn.type = 'button';
+  dadBtn.className = (currentRobotLevel === 0 ? 'active' : '');
+  dadBtn.textContent = '⚽ Derby van het huis';
+  dadBtn.addEventListener('click', function() {
+    currentRobotLevel = 0;
+    renderRobotStatsUI();
+  });
+  btnContainer.appendChild(dadBtn);
+
+  // 2. Render daarna de normale robot-niveaus (1 t/m 8)
   for (let i = 1; i <= 8; i++) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -5375,8 +5385,12 @@ function renderRobotStatsUI() {
     btnContainer.appendChild(btn);
   }
 
-  // 2. Update totalen voor het geselecteerde niveau
-  document.getElementById('robotActiveLevelTitle').textContent = 'Niveau ' + currentRobotLevel;
+  // 3. Pas de titels en totalen aan op basis van de modus
+  const isDerbyMode = (currentRobotLevel === 0);
+  
+  // Aangepast naar Derby van het huis
+  document.getElementById('robotActiveLevelTitle').textContent = isDerbyMode ? 'Derby van het huis (Sets)' : 'Niveau ' + currentRobotLevel;
+  
   const totals = robotDataCache.levelTotals && robotDataCache.levelTotals[currentRobotLevel] 
     ? robotDataCache.levelTotals[currentRobotLevel] 
     : { spelerLegs: 0, robotLegs: 0 };
@@ -5384,7 +5398,7 @@ function renderRobotStatsUI() {
   document.getElementById('robotTotalPlayerLegs').textContent = totals.spelerLegs || 0;
   document.getElementById('robotTotalRobotLegs').textContent = totals.robotLegs || 0;
 
-  // 3. Beste en Slechtste Sessie berekenen over alle sessies heen
+  // 4. Beste en Slechtste Wedstrijd berekenen
   const sessions = robotDataCache.sessions || [];
   const levelSessions = sessions.filter(s => Number(s.niveau) === Number(currentRobotLevel));
 
@@ -5393,33 +5407,37 @@ function renderRobotStatsUI() {
     const best = sortedByDiff[0];
     const worst = sortedByDiff[sortedByDiff.length - 1];
 
-    // Haal de datum op en knip de tijd (alles na de spatie) eraf
     const bestDate = best.datum ? best.datum.split(' ')[0] : '';
     const worstDate = worst.datum ? worst.datum.split(' ')[0] : '';
 
+    const labelType = isDerbyMode ? 'Sets' : 'Legs';
+
     document.getElementById('robotBestSessionInfo').innerHTML = 
-      `<strong>${best.spelerLegs} - ${best.robotLegs}</strong> (Verschil: +${best.verschil})<br><small class="muted">${bestDate}</small>`;
+      `<strong>${best.spelerLegs} - ${best.robotLegs}</strong> (${labelType}, Verschil: +${best.verschil})<br><small class="muted">${bestDate}</small>`;
     
     document.getElementById('robotWorstSessionInfo').innerHTML = 
-      `<strong>${worst.spelerLegs} - ${worst.robotLegs}</strong> (Verschil: ${worst.verschil})<br><small class="muted">${worstDate}</small>`;
+      `<strong>${worst.spelerLegs} - ${worst.robotLegs}</strong> (${labelType}, Verschil: ${worst.verschil})<br><small class="muted">${worstDate}</small>`;
   } else {
-    document.getElementById('robotBestSessionInfo').textContent = 'Nog geen sessies gespeeld';
-    document.getElementById('robotWorstSessionInfo').textContent = 'Nog geen sessies gespeeld';
+    // Aangepast naar Derby van het huis
+    document.getElementById('robotBestSessionInfo').textContent = isDerbyMode ? 'Nog geen Derby van het huis gespeeld' : 'Nog geen sessies gespeeld';
+    document.getElementById('robotWorstSessionInfo').textContent = isDerbyMode ? 'Nog geen Derby van het huis gespeeld' : 'Nog geen sessies gespeeld';
   }
 
-  // 4. Render sessielijst voor het actieve niveau
+  // 5. Render de sessie/wedstrijdenlijst
   const listContainer = document.getElementById('robotSessionsList');
   listContainer.innerHTML = '';
 
   if (levelSessions.length === 0) {
-    listContainer.innerHTML = '<p class="empty">Nog geen sessies gespeeld op niveau ' + currentRobotLevel + '.</p>';
+    // Aangepast naar Derby van het huis
+    const emptyText = isDerbyMode ? 'Nog geen wedstrijden gespeeld in de Derby van het huis.' : 'Nog geen sessies gespeeld op niveau ' + currentRobotLevel + '.';
+    listContainer.innerHTML = `<p class="empty">${emptyText}</p>`;
     return;
   }
 
-  // Sorteer sessies en render ze met bewerk- en verwijderknop ernaast
-levelSessions.forEach(session => {
+  levelSessions.forEach(session => {
     const cleanDate = session.datum ? session.datum.split(' ')[0] : '';
     const diffText = session.verschil >= 0 ? '+' + session.verschil : session.verschil;
+    const scoreLabel = isDerbyMode ? `${session.spelerLegs} - ${session.robotLegs} sets` : `${session.spelerLegs} - ${session.robotLegs} legs`;
 
     const item = document.createElement('div');
     item.className = 'session-item';
@@ -5427,7 +5445,7 @@ levelSessions.forEach(session => {
     
     item.innerHTML = `
       <div>
-        <strong>${session.spelerLegs} - ${session.robotLegs}</strong> (Verschil: ${diffText})
+        <strong>${scoreLabel}</strong> (Verschil: ${diffText})
         <br><small class="muted">${cleanDate}</small>
       </div>
       <div style="display: flex; gap: 6px;">
@@ -5438,14 +5456,16 @@ levelSessions.forEach(session => {
     listContainer.appendChild(item);
   });
 }
-
 function openRobotSessionModal(sessionId = '', level = currentRobotLevel, pLegs = 0, rLegs = 0) {
   document.getElementById('robotEditSessionId').value = sessionId;
   document.getElementById('robotModalLevel').value = level;
   document.getElementById('robotModalPlayerLegs').value = pLegs;
   document.getElementById('robotModalRobotLegs').value = rLegs;
   document.getElementById('robotModalCode').value = '';
-  document.getElementById('robotModalTitle').textContent = sessionId ? 'Sessie Bewerken' : 'Nieuwe Sessie Toevoegen';
+  
+  const isDerby = (Number(level) === 0);
+  const titleType = isDerby ? 'Derby van het huis' : 'Sessie';
+  document.getElementById('robotModalTitle').textContent = sessionId ? `${titleType} Bewerken` : `Nieuwe ${titleType} Toevoegen`;
   
   const deleteBtn = document.getElementById('robotDeleteBtn');
   if (deleteBtn) {
