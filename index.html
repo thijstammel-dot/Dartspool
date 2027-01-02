@@ -3316,7 +3316,8 @@ const status = document.createElement('div');
     card.appendChild(top);
 
     // Eén duidelijke knop per wedstrijd; geen aparte jokerstand meer nodig.
-    if (isLoggedIn && !played && roundIsOpen) {
+// Eén duidelijke knop per wedstrijd, maar ALLEEN als de joker in deze ronde is toegestaan (match.jokerAllowed)
+    if (isLoggedIn && !played && roundIsOpen && match.jokerAllowed) {
       const jokerButton = document.createElement('button');
       jokerButton.type = 'button';
       jokerButton.className = 'joker-pick-button' + (mySavedPredictionForCard && mySavedPredictionForCard.joker ? ' is-selected' : '');
