@@ -5558,30 +5558,6 @@ function submitRobotSession() {
   }
 }
 
-  const handler = function(updatedData) {
-    robotDataCache = updatedData;
-    currentRobotLevel = level;
-    closeRobotSessionModal();
-    renderRobotStatsUI();
-  };
-
-  const errorHandler = function(err) {
-    alert('Fout bij opslaan: ' + (err.message || err));
-  };
-
-  if (sessionId) {
-    google.script.run
-      .withSuccessHandler(handler)
-      .withFailureHandler(errorHandler)
-      .updateRobotSession(session.playerName, sessionId, level, pLegs, rLegs, code);
-  } else {
-    google.script.run
-      .withSuccessHandler(handler)
-      .withFailureHandler(errorHandler)
-      .saveRobotSession(session.playerName, level, pLegs, rLegs, code);
-  }
-}
-
 function goBackToMyRecords() {
   const robotPage = document.getElementById('robotStatsPage');
   if (robotPage) robotPage.classList.add('hidden');
