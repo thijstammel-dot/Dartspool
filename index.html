@@ -5385,15 +5385,15 @@ function renderRobotStatsUI() {
   document.getElementById('robotTotalRobotLegs').textContent = totals.robotLegs || 0;
 
   // 3. Beste en Slechtste Sessie berekenen over alle sessies heen
-const sessions = robotDataCache.sessions || [];
+  const sessions = robotDataCache.sessions || [];
   const levelSessions = sessions.filter(s => Number(s.niveau) === Number(currentRobotLevel));
 
-if (levelSessions.length > 0) {
+  if (levelSessions.length > 0) {
     const sortedByDiff = [...levelSessions].sort((a, b) => b.verschil - a.verschil);
     const best = sortedByDiff[0];
     const worst = sortedByDiff[sortedByDiff.length - 1];
 
-    // Haal de datum op en knip de tijd (alles na de spatie) eraf, mocht die erin staan
+    // Haal de datum op en knip de tijd (alles na de spatie) eraf
     const bestDate = best.datum ? best.datum.split(' ')[0] : '';
     const worstDate = worst.datum ? worst.datum.split(' ')[0] : '';
 
@@ -5402,11 +5402,11 @@ if (levelSessions.length > 0) {
     
     document.getElementById('robotWorstSessionInfo').innerHTML = 
       `<strong>${worst.spelerLegs} - ${worst.robotLegs}</strong> (Verschil: ${worst.verschil})<br><small class="muted">${worstDate}</small>`;
-  }
-  else {
+  } else {
     document.getElementById('robotBestSessionInfo').textContent = 'Nog geen sessies gespeeld';
     document.getElementById('robotWorstSessionInfo').textContent = 'Nog geen sessies gespeeld';
   }
+
   // 4. Render sessielijst voor het actieve niveau
   const listContainer = document.getElementById('robotSessionsList');
   listContainer.innerHTML = '';
@@ -5416,15 +5416,24 @@ if (levelSessions.length > 0) {
     return;
   }
 
-  levelSessions.forEach(s => {
+  // Sorteer sessies en render ze met bewerk- en verwijderknop ernaast
+  levelSessions.forEach(session => {
+    const cleanDate = session.datum ? session.datum.split(' ')[0] : '';
+    const diffText = session.verschil >= 0 ? '+' + session.verschil : session.verschil;
+
     const item = document.createElement('div');
+    item.className = 'session-item';
     item.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1);';
+    
     item.innerHTML = `
       <div>
-        <strong>${s.spelerLegs} - ${s.robotLegs}</strong> (Verschil: ${s.verschil > 0 ? '+' + s.verschil : s.verschil})
-        <br><small class="muted">${s.datum}</small>
+        <strong>${session.spelerLegs} - ${session.robotLegs}</strong> (Verschil: ${diffText})
+        <br><small class="muted">${cleanDate}</small>
       </div>
-      <button class="button secondary-btn" style="padding: 5px 10px; font-size: 0.85rem;" onclick="openRobotSessionModal('${s.sessionId}', ${s.niveau}, ${s.spelerLegs}, ${s.robotLegs})">Bewerken</button>
+      <div style="display: flex; gap: 6px;">
+        <button class="button secondary-btn" style="padding: 4px 10px; font-size: 12px;" onclick="openRobotSessionModal('${session.id}', ${session.niveau}, ${session.spelerLegs}, ${session.robotLegs})">Bewerken</button>
+        <button class="button" style="padding: 4px 10px; font-size: 12px; background: #dc2626; color: white;" onclick="promptDeleteSession('${session.id}')">Verwijderen</button>
+      </div>
     `;
     listContainer.appendChild(item);
   });
@@ -5438,7 +5447,6 @@ function openRobotSessionModal(sessionId = '', level = currentRobotLevel, pLegs 
   document.getElementById('robotModalCode').value = '';
   document.getElementById('robotModalTitle').textContent = sessionId ? 'Sessie Bewerken' : 'Nieuwe Sessie Toevoegen';
   
-  // Toon of verberg de verwijderknop afhankelijk of het een bestaande sessie is
   const deleteBtn = document.getElementById('robotDeleteBtn');
   if (deleteBtn) {
     deleteBtn.style.display = sessionId ? 'block' : 'none';
@@ -5451,15 +5459,15 @@ function closeRobotSessionModal() {
   document.getElementById('robotSessionModal').style.display = 'none';
 }
 
-function deleteCurrentRobotSession() {
-  const sessionId = document.getElementById('robotEditSessionId').value;
-  const code = document.getElementById('robotModalCode').value;
+function promptDeleteSession(sessionId) {
   const session = getSession();
+  if (!session || !session.playerName) return;
 
-  if (!sessionId || !session || !session.playerName) return;
+  const code = prompt('Vul je persoonlijke code in om deze sessie te verwijderen:');
+  if (code === null) return;
 
-  if (!code) {
-    alert('Vul je persoonlijke code in om deze sessie te verwijderen.');
+  if (!code.trim()) {
+    alert('Je moet je code invullen om te kunnen verwijderen.');
     return;
   }
 
@@ -5468,7 +5476,6 @@ function deleteCurrentRobotSession() {
   google.script.run
     .withSuccessHandler(function(updatedData) {
       robotDataCache = updatedData;
-      closeRobotSessionModal();
       renderRobotStatsUI();
     })
     .withFailureHandler(function(err) {
@@ -5515,19 +5522,16 @@ function submitRobotSession() {
       .saveRobotSession(session.playerName, level, pLegs, rLegs, code);
   }
 }
-  function goBackToMyRecords() {
-  // Verberg het robot scherm
+
+function goBackToMyRecords() {
   const robotPage = document.getElementById('robotStatsPage');
   if (robotPage) robotPage.classList.add('hidden');
 
-  // Zet de records-modus weer aan op de body zodat de opmaak klopt
   document.body.classList.add('records-mode');
 
-  // Toon het records scherm weer
   const recordsPage = document.getElementById('recordsPage');
   if (recordsPage) recordsPage.classList.remove('hidden');
 
-  // Als we een actieve speler hadden, open diens details direct opnieuw; anders het overzicht
   if (activeRecordPlayer && typeof openRecordsDetail === 'function') {
     openRecordsDetail(activeRecordPlayer);
   } else if (typeof openRecordsOverview === 'function') {
