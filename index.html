@@ -1940,7 +1940,7 @@ body.records-mode #activePoolBar {
 <!-- DARTSCOMPUTER STATISTIEKEN SCHERM -->
 <!-- ================================= -->
 <section id="robotStatsPage" class="hidden">
-  <button class="back-button" onclick="showPage(currentPage)">← TERUG</button>
+ <button class="button secondary-btn" onclick="goBackToMyRecords()" style="margin-bottom: 15px;">← TERUG NAAR RECORDS</button>
   <h2 class="section-title">🤖 Dartscomputer Statistieken</h2>
 
   <!-- Niveaus navigatie (1 t/m 8) -->
@@ -5394,7 +5394,7 @@ function renderRobotStatsUI() {
     const worst = sortedByDiff[sortedByDiff.length - 1];
 
     document.getElementById('robotBestSessionInfo').innerHTML = 
-      `Niveau ${best.niveau} — <strong>${best.spelerLegs} - ${best.robotLegs}</strong><br><small class="muted">${best.datum}</small>`;
+  `<strong>${best.spelerLegs} - ${best.robotLegs}</strong> (Verschil: +${best.verschil})<br><small class="muted">${best.datum}</small>`;
     
     document.getElementById('robotWorstSessionInfo').innerHTML = 
       `Niveau ${worst.niveau} — <strong>${worst.spelerLegs} - ${worst.robotLegs}</strong><br><small class="muted">${worst.datum}</small>`;
