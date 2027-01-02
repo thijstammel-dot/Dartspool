@@ -5474,9 +5474,9 @@ function openRobotSessionModal(sessionId = '', level = currentRobotLevel, pLegs 
   const titleType = isDerby ? 'Derby van het huis' : 'Sessie';
   document.getElementById('robotModalTitle').textContent = sessionId ? `${titleType} Bewerken` : `Nieuwe ${titleType} Toevoegen`;
   
-  // Deze regels zorgen ervoor dat je HTML-labels nu automatisch veranderen!
-  document.getElementById('labelPlayerScore').textContent = isDerby ? 'Jouw Sets' : 'Speler Legs';
-  document.getElementById('labelRobotScore').textContent = isDerby ? 'Sets Tegenstander' : 'Robot Legs';
+  // 👉 DEZE REGELS ZORGEN VOOR DE JUISTE LABELS:
+  document.getElementById('labelPlayerScore').textContent = isDerby ? 'Jouw gewonnen sets:' : 'Jouw gewonnen legs:';
+  document.getElementById('labelRobotScore').textContent = isDerby ? 'Sets Tegenstander:' : 'Robot gewonnen legs:';
 
   const deleteBtn = document.getElementById('robotDeleteBtn');
   if (deleteBtn) {
