@@ -1993,9 +1993,10 @@ body.records-mode #activePoolBar {
     <h3 id="robotModalTitle">Sessie Toevoegen</h3>
     <input type="hidden" id="robotEditSessionId" value="">
     
-    <div class="form-group" style="margin-bottom: 15px;">
-      <label>Niveau (1 t/m 8):</label>
+<div class="form-group" style="margin-bottom: 15px;">
+      <label>Type / Niveau:</label>
       <select id="robotModalLevel" class="input-field" style="width: 100%; padding: 8px; margin-top: 5px;">
+        <option value="0">🎯 Derby van het huis</option>
         <option value="1">Niveau 1</option>
         <option value="2">Niveau 2</option>
         <option value="3" selected>Niveau 3 (Standaard)</option>
@@ -2008,12 +2009,12 @@ body.records-mode #activePoolBar {
     </div>
 
     <div class="form-group" style="margin-bottom: 15px;">
-      <label>Jouw gewonnen legs:</label>
+      <label id="labelPlayerScore">Jouw gewonnen legs:</label>
       <input type="number" id="robotModalPlayerLegs" class="input-field" min="0" value="0" style="width: 100%; padding: 8px; margin-top: 5px;">
     </div>
 
     <div class="form-group" style="margin-bottom: 15px;">
-      <label>Robot gewonnen legs:</label>
+      <label id="labelRobotScore">Robot gewonnen legs:</label>
       <input type="number" id="robotModalRobotLegs" class="input-field" min="0" value="0" style="width: 100%; padding: 8px; margin-top: 5px;">
     </div>
 
@@ -5469,9 +5470,14 @@ function openRobotSessionModal(sessionId = '', level = currentRobotLevel, pLegs 
   document.getElementById('robotModalCode').value = '';
   
   const isDerby = (Number(level) === 0);
+  
   const titleType = isDerby ? 'Derby van het huis' : 'Sessie';
   document.getElementById('robotModalTitle').textContent = sessionId ? `${titleType} Bewerken` : `Nieuwe ${titleType} Toevoegen`;
   
+  // Deze regels zorgen ervoor dat je HTML-labels nu automatisch veranderen!
+  document.getElementById('labelPlayerScore').textContent = isDerby ? 'Jouw Sets' : 'Speler Legs';
+  document.getElementById('labelRobotScore').textContent = isDerby ? 'Sets Tegenstander' : 'Robot Legs';
+
   const deleteBtn = document.getElementById('robotDeleteBtn');
   if (deleteBtn) {
     deleteBtn.style.display = sessionId ? 'block' : 'none';
@@ -5479,7 +5485,6 @@ function openRobotSessionModal(sessionId = '', level = currentRobotLevel, pLegs 
 
   document.getElementById('robotSessionModal').style.display = 'flex';
 }
-
 function closeRobotSessionModal() {
   document.getElementById('robotSessionModal').style.display = 'none';
 }
