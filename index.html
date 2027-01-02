@@ -5417,7 +5417,7 @@ function renderRobotStatsUI() {
   }
 
   // Sorteer sessies en render ze met bewerk- en verwijderknop ernaast
-  levelSessions.forEach(session => {
+levelSessions.forEach(session => {
     const cleanDate = session.datum ? session.datum.split(' ')[0] : '';
     const diffText = session.verschil >= 0 ? '+' + session.verschil : session.verschil;
 
@@ -5431,8 +5431,8 @@ function renderRobotStatsUI() {
         <br><small class="muted">${cleanDate}</small>
       </div>
       <div style="display: flex; gap: 6px;">
-        <button class="button secondary-btn" style="padding: 4px 10px; font-size: 12px;" onclick="openRobotSessionModal('${session.id}', ${session.niveau}, ${session.spelerLegs}, ${session.robotLegs})">Bewerken</button>
-        <button class="button" style="padding: 4px 10px; font-size: 12px; background: #dc2626; color: white;" onclick="promptDeleteSession('${session.id}')">Verwijderen</button>
+        <button class="button secondary-btn" style="padding: 4px 10px; font-size: 12px;" onclick="openRobotSessionModal('${session.sessionId}', ${session.niveau}, ${session.spelerLegs}, ${session.robotLegs})">Bewerken</button>
+        <button class="button" style="padding: 4px 10px; font-size: 12px; background: #dc2626; color: white;" onclick="promptDeleteSession('${session.sessionId}')">Verwijderen</button>
       </div>
     `;
     listContainer.appendChild(item);
