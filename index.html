@@ -5388,18 +5388,22 @@ function renderRobotStatsUI() {
 const sessions = robotDataCache.sessions || [];
   const levelSessions = sessions.filter(s => Number(s.niveau) === Number(currentRobotLevel));
 
-  if (levelSessions.length > 0) {
+if (levelSessions.length > 0) {
     const sortedByDiff = [...levelSessions].sort((a, b) => b.verschil - a.verschil);
     const best = sortedByDiff[0];
     const worst = sortedByDiff[sortedByDiff.length - 1];
 
-    // Alleen de score en het verschil tonen
+    // Haal de datum op en knip de tijd (alles na de spatie) eraf, mocht die erin staan
+    const bestDate = best.datum ? best.datum.split(' ')[0] : '';
+    const worstDate = worst.datum ? worst.datum.split(' ')[0] : '';
+
     document.getElementById('robotBestSessionInfo').innerHTML = 
-      `<strong>${best.spelerLegs} - ${best.robotLegs}</strong> (Verschil: +${best.verschil})`;
+      `<strong>${best.spelerLegs} - ${best.robotLegs}</strong> (Verschil: +${best.verschil})<br><small class="muted">${bestDate}</small>`;
     
     document.getElementById('robotWorstSessionInfo').innerHTML = 
-      `<strong>${worst.spelerLegs} - ${worst.robotLegs}</strong> (Verschil: ${worst.verschil})`;
-  } else {
+      `<strong>${worst.spelerLegs} - ${worst.robotLegs}</strong> (Verschil: ${worst.verschil})<br><small class="muted">${worstDate}</small>`;
+  }
+  else {
     document.getElementById('robotBestSessionInfo').textContent = 'Nog geen sessies gespeeld';
     document.getElementById('robotWorstSessionInfo').textContent = 'Nog geen sessies gespeeld';
   }
@@ -5511,14 +5515,22 @@ function submitRobotSession() {
       .saveRobotSession(session.playerName, level, pLegs, rLegs, code);
   }
 }
-    function goBackToMyRecords() {
+  function goBackToMyRecords() {
+  // Verberg het robot scherm
   const robotPage = document.getElementById('robotStatsPage');
   if (robotPage) robotPage.classList.add('hidden');
 
-  // Open de records van de actieve speler direct weer netjes
-  if (activeRecordPlayer) {
+  // Zet de records-modus weer aan op de body zodat de opmaak klopt
+  document.body.classList.add('records-mode');
+
+  // Toon het records scherm weer
+  const recordsPage = document.getElementById('recordsPage');
+  if (recordsPage) recordsPage.classList.remove('hidden');
+
+  // Als we een actieve speler hadden, open diens details direct opnieuw; anders het overzicht
+  if (activeRecordPlayer && typeof openRecordsDetail === 'function') {
     openRecordsDetail(activeRecordPlayer);
-  } else {
+  } else if (typeof openRecordsOverview === 'function') {
     openRecordsOverview();
   }
 }
