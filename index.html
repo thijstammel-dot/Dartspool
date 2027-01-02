@@ -2029,17 +2029,6 @@ body.records-mode #activePoolBar {
     </div>
   </div>
 </div>
-  function goBackToMyRecords() {
-  const robotPage = document.getElementById('robotStatsPage');
-  if (robotPage) robotPage.classList.add('hidden');
-
-  // Open de records van de actieve speler direct weer netjes
-  if (activeRecordPlayer) {
-    openRecordsDetail(activeRecordPlayer);
-  } else {
-    openRecordsOverview();
-  }
-}
 </main>
 
 <footer>DartsPool 2027 · Gemaakt voor dartsliefhebbers</footer>
@@ -5520,6 +5509,17 @@ function submitRobotSession() {
       .withSuccessHandler(handler)
       .withFailureHandler(errorHandler)
       .saveRobotSession(session.playerName, level, pLegs, rLegs, code);
+  }
+}
+    function goBackToMyRecords() {
+  const robotPage = document.getElementById('robotStatsPage');
+  if (robotPage) robotPage.classList.add('hidden');
+
+  // Open de records van de actieve speler direct weer netjes
+  if (activeRecordPlayer) {
+    openRecordsDetail(activeRecordPlayer);
+  } else {
+    openRecordsOverview();
   }
 }
 </script>
