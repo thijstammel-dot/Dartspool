@@ -5579,7 +5579,30 @@ function goBackToMyRecords() {
     openRecordsOverview();
   }
 }
-</script>
 
+  <div id="robotSessionModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <h3 id="robotModalTitle">Sessie Toevoegen</h3>
+    <input type="hidden" id="robotEditSessionId">
+    <input type="hidden" id="robotModalLevel">
+
+    <!-- GEBRUIK DEZE EXACTE ID'S VOOR DE LABELS -->
+    <label id="labelPlayerScore" for="robotModalPlayerLegs">Jouw gewonnen legs:</label>
+    <input type="number" id="robotModalPlayerLegs" min="0" value="0">
+
+    <label id="labelRobotScore" for="robotModalRobotLegs">Robot gewonnen legs:</label>
+    <input type="number" id="robotModalRobotLegs" min="0" value="0">
+
+    <label for="robotModalCode">Persoonlijke code:</label>
+    <input type="password" id="robotModalCode" placeholder="Jouw code">
+
+    <div class="modal-actions" style="margin-top: 15px; display: flex; gap: 10px;">
+      <button type="button" class="button primary-btn" onclick="submitRobotSession()">Opslaan</button>
+      <button type="button" class="button secondary-btn" onclick="closeRobotSessionModal()">Annuleren</button>
+      <button type="button" id="robotDeleteBtn" class="button" style="background: #dc2626; color: white; display: none;" onclick="promptDeleteSession(document.getElementById('robotEditSessionId').value)">Verwijderen</button>
+    </div>
+  </div>
+</div>
+</script>
 </body>
 </html>
