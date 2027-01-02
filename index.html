@@ -2022,8 +2022,9 @@ body.records-mode #activePoolBar {
       <input type="password" id="robotModalCode" class="input-field" placeholder="Jouw code" style="width: 100%; padding: 8px; margin-top: 5px;">
     </div>
 
-    <div class="modal-buttons" style="display: flex; gap: 10px;">
+  <div class="modal-buttons" style="display: flex; gap: 10px;">
       <button class="button secondary-btn" onclick="closeRobotSessionModal()" style="flex: 1;">Annuleren</button>
+      <button class="button" id="robotDeleteBtn" onclick="deleteCurrentRobotSession()" style="flex: 1; background: #dc2626; color: white; display: none;">Verwijderen</button>
       <button class="button primary-btn" onclick="submitRobotSession()" style="flex: 1;">Opslaan</button>
     </div>
   </div>
@@ -5433,11 +5434,43 @@ function openRobotSessionModal(sessionId = '', level = currentRobotLevel, pLegs 
   document.getElementById('robotModalCode').value = '';
   document.getElementById('robotModalTitle').textContent = sessionId ? 'Sessie Bewerken' : 'Nieuwe Sessie Toevoegen';
   
+  // Toon of verberg de verwijderknop afhankelijk of het een bestaande sessie is
+  const deleteBtn = document.getElementById('robotDeleteBtn');
+  if (deleteBtn) {
+    deleteBtn.style.display = sessionId ? 'block' : 'none';
+  }
+
   document.getElementById('robotSessionModal').style.display = 'flex';
 }
 
 function closeRobotSessionModal() {
   document.getElementById('robotSessionModal').style.display = 'none';
+}
+
+function deleteCurrentRobotSession() {
+  const sessionId = document.getElementById('robotEditSessionId').value;
+  const code = document.getElementById('robotModalCode').value;
+  const session = getSession();
+
+  if (!sessionId || !session || !session.playerName) return;
+
+  if (!code) {
+    alert('Vul je persoonlijke code in om deze sessie te verwijderen.');
+    return;
+  }
+
+  if (!confirm('Weet je zeker dat je deze sessie wilt verwijderen?')) return;
+
+  google.script.run
+    .withSuccessHandler(function(updatedData) {
+      robotDataCache = updatedData;
+      closeRobotSessionModal();
+      renderRobotStatsUI();
+    })
+    .withFailureHandler(function(err) {
+      alert('Fout bij verwijderen: ' + (err.message || err));
+    })
+    .deleteRobotSession(session.playerName, sessionId, code);
 }
 
 function submitRobotSession() {
