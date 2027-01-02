@@ -1951,12 +1951,32 @@ body.records-mode #activePoolBar {
     <h3 id="robotActiveLevelTitle">Niveau 3</h3>
     <div class="robot-totals-grid" style="display: flex; gap: 20px; margin-top: 15px;">
       <div class="stat-box" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
-        <span class="muted" style="display: block; font-size: 0.9rem;">Jouw gewonnen legs</span>
+        <span class="muted" id="robotTotalPlayerLabel" style="display: block; font-size: 0.9rem;">Jouw gewonnen legs</span>
         <span class="stat-value" id="robotTotalPlayerLegs" style="font-size: 1.8rem; font-weight: bold; color: #4ade80;">0</span>
       </div>
       <div class="stat-box" style="flex: 1; text-align: center; background: rgba(255,255,255,0.05); padding: 15px; border-radius: 8px;">
-        <span class="muted" style="display: block; font-size: 0.9rem;">Robot gewonnen legs</span>
+        <span class="muted" id="robotTotalRobotLabel" style="display: block; font-size: 0.9rem;">Robot gewonnen legs</span>
         <span class="stat-value" id="robotTotalRobotLegs" style="font-size: 1.8rem; font-weight: bold; color: #f87171;">0</span>
+      </div>
+    </div>
+    <div id="derbySetTotals" class="hidden" style="display:none;gap:15px;margin-top:12px;">
+      <div style="flex:1;text-align:center;background:rgba(255,255,255,.05);padding:10px;border-radius:8px;">
+        <span class="muted" style="display:block;font-size:.9rem;">Thijs gewonnen sets</span>
+        <strong id="derbyThijsSets" style="font-size:1.4rem;color:#4ade80;">0</strong>
+      </div>
+      <div style="flex:1;text-align:center;background:rgba(255,255,255,.05);padding:10px;border-radius:8px;">
+        <span class="muted" style="display:block;font-size:.9rem;">Bas gewonnen sets</span>
+        <strong id="derbyBasSets" style="font-size:1.4rem;color:#f87171;">0</strong>
+      </div>
+    </div>
+    <div id="derbyAverageTotals" class="hidden" style="display:none; gap:15px; margin-top:12px;">
+      <div class="stat-box" style="flex:1; text-align:center; background:rgba(255,255,255,0.05); padding:12px; border-radius:8px;">
+        <span class="muted" style="display:block;font-size:.9rem;">Gemiddelde Thijs</span>
+        <strong id="derbyThijsAverage" style="font-size:1.5rem;color:#4ade80;">—</strong>
+      </div>
+      <div class="stat-box" style="flex:1; text-align:center; background:rgba(255,255,255,0.05); padding:12px; border-radius:8px;">
+        <span class="muted" style="display:block;font-size:.9rem;">Gemiddelde Bas</span>
+        <strong id="derbyBasAverage" style="font-size:1.5rem;color:#f87171;">—</strong>
       </div>
     </div>
   </div>
@@ -1981,6 +2001,16 @@ body.records-mode #activePoolBar {
   <!-- Lijst met alle gespeelde sessies -->
   <div class="card">
     <h3>Geschiedenis Sessies</h3>
+    <div id="derbySortWrap" class="hidden" style="display:none;margin:10px 0;">
+      <label for="derbySort">Sorteren op gemiddelden:</label>
+      <select id="derbySort" class="input-field" style="width:100%;padding:8px;margin-top:5px;" onchange="renderRobotStatsUI()">
+        <option value="date">Nieuwste eerst</option>
+        <option value="thijsDesc">Thijs: hoog naar laag</option>
+        <option value="thijsAsc">Thijs: laag naar hoog</option>
+        <option value="basDesc">Bas: hoog naar laag</option>
+        <option value="basAsc">Bas: laag naar hoog</option>
+      </select>
+    </div>
     <div id="robotSessionsList">
       <p class="empty">Nog geen sessies ingevoerd.</p>
     </div>
@@ -1988,45 +2018,34 @@ body.records-mode #activePoolBar {
 </section>
 
 <!-- Modal voor invoeren / bewerken van een sessie -->
-<div id="robotSessionModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center;">
-  <div class="card" style="max-width: 400px; width: 90%; margin: auto; position: relative; top: 15vh;">
-    <h3 id="robotModalTitle">Sessie Toevoegen</h3>
+<div id="robotSessionModal" class="modal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.75);z-index:1000;justify-content:center;align-items:center;overflow:auto;">
+  <div class="card" style="max-width:560px;width:92%;margin:30px auto;max-height:88vh;overflow:auto;">
+    <h3 id="robotModalTitle">Sessie toevoegen</h3>
     <input type="hidden" id="robotEditSessionId" value="">
-    
-<div class="form-group" style="margin-bottom: 15px;">
-      <label>Type / Niveau:</label>
-      <select id="robotModalLevel" class="input-field" style="width: 100%; padding: 8px; margin-top: 5px;">
-        <option value="0">🎯 Derby van het huis</option>
-        <option value="1">Niveau 1</option>
-        <option value="2">Niveau 2</option>
-        <option value="3" selected>Niveau 3 (Standaard)</option>
-        <option value="4">Niveau 4</option>
-        <option value="5">Niveau 5</option>
-        <option value="6">Niveau 6</option>
-        <option value="7">Niveau 7</option>
-        <option value="8">Niveau 8</option>
-      </select>
+    <input type="hidden" id="robotModalLevel" value="3">
+    <div id="robotNormalFields">
+      <div class="form-group" style="margin-bottom:15px;">
+        <label id="labelPlayerScore">Jouw gewonnen legs:</label>
+        <input type="number" id="robotModalPlayerLegs" class="input-field" min="0" value="0" style="width:100%;padding:8px;margin-top:5px;">
+      </div>
+      <div class="form-group" style="margin-bottom:15px;">
+        <label id="labelRobotScore">Robot gewonnen legs:</label>
+        <input type="number" id="robotModalRobotLegs" class="input-field" min="0" value="0" style="width:100%;padding:8px;margin-top:5px;">
+      </div>
     </div>
-
-    <div class="form-group" style="margin-bottom: 15px;">
-      <label id="labelPlayerScore">Jouw gewonnen legs:</label>
-      <input type="number" id="robotModalPlayerLegs" class="input-field" min="0" value="0" style="width: 100%; padding: 8px; margin-top: 5px;">
+    <div id="derbySetFields" style="display:none;">
+      <p class="muted">Vul na iedere set de winnaar, gewonnen legs en gemiddelden van de dartcomputer in.</p>
+      <div id="derbySetsContainer"></div>
+      <button type="button" class="button secondary-btn" onclick="addDerbySetRow()" style="width:100%;margin:8px 0 15px;">+ Set toevoegen</button>
     </div>
-
-    <div class="form-group" style="margin-bottom: 15px;">
-      <label id="labelRobotScore">Robot gewonnen legs:</label>
-      <input type="number" id="robotModalRobotLegs" class="input-field" min="0" value="0" style="width: 100%; padding: 8px; margin-top: 5px;">
-    </div>
-
-    <div class="form-group" style="margin-bottom: 20px;">
+    <div class="form-group" id="robotCodeWrap" style="margin-bottom:20px;">
       <label>Je persoonlijke code:</label>
-      <input type="password" id="robotModalCode" class="input-field" placeholder="Jouw code" style="width: 100%; padding: 8px; margin-top: 5px;">
+      <input type="password" id="robotModalCode" class="input-field" placeholder="Jouw code" style="width:100%;padding:8px;margin-top:5px;">
     </div>
-
-  <div class="modal-buttons" style="display: flex; gap: 10px;">
-      <button class="button secondary-btn" onclick="closeRobotSessionModal()" style="flex: 1;">Annuleren</button>
-      <button class="button" id="robotDeleteBtn" onclick="deleteCurrentRobotSession()" style="flex: 1; background: #dc2626; color: white; display: none;">Verwijderen</button>
-      <button class="button primary-btn" onclick="submitRobotSession()" style="flex: 1;">Opslaan</button>
+    <div class="modal-buttons" style="display:flex;gap:10px;">
+      <button class="button secondary-btn" onclick="closeRobotSessionModal()" style="flex:1;">Annuleren</button>
+      <button class="button" id="robotDeleteBtn" onclick="deleteCurrentRobotSession()" style="flex:1;background:#dc2626;color:white;display:none;">Verwijderen</button>
+      <button class="button primary-btn" onclick="submitRobotSession()" style="flex:1;">Opslaan</button>
     </div>
   </div>
 </div>
@@ -5346,7 +5365,6 @@ function loadRobotData() {
     alert('Log eerst in om je robot-statistieken te bekijken.');
     return;
   }
-
   google.script.run
     .withSuccessHandler(function(data) {
       robotDataCache = data || { sessions: [], levelTotals: {} };
@@ -5357,33 +5375,32 @@ function loadRobotData() {
     })
     .getPlayerRobotData(session.playerName);
 }
+
+function isDerbyUser() {
+  const session = getSession();
+  const name = String(session && session.playerName || '').trim().toLowerCase();
+  return name === 'thijs' || name === 'bas';
+}
+
 function renderRobotStatsUI() {
   const btnContainer = document.getElementById('robotLevelButtons');
   if (!btnContainer) return;
   btnContainer.innerHTML = '';
-  
-  // 1. Controleer of de ingelogde gebruiker Thijs of Bas is
-  const session = getSession();
-  const playerName = session && session.playerName ? session.playerName.toLowerCase() : '';
-  const allowedDerbyPlayers = ['thijs', 'bas'];
-
-  // Als Thijs of Bas is ingelogd, tonen we de Derby van het huis knop
-  if (allowedDerbyPlayers.includes(playerName)) {
-    const dadBtn = document.createElement('button');
-    dadBtn.type = 'button';
-    dadBtn.className = (currentRobotLevel === 0 ? 'active' : '');
-    dadBtn.textContent = '🔥 Derby van het huis';
-    dadBtn.addEventListener('click', function() {
+  if (isDerbyUser()) {
+    const derbyBtn = document.createElement('button');
+    derbyBtn.type = 'button';
+    derbyBtn.className = currentRobotLevel === 0 ? 'active' : '';
+    derbyBtn.textContent = '🔥 Derby van het huis';
+    derbyBtn.addEventListener('click', function() {
       currentRobotLevel = 0;
       renderRobotStatsUI();
     });
-    btnContainer.appendChild(dadBtn);
+    btnContainer.appendChild(derbyBtn);
   }
-  // 2. Render daarna de normale robot-niveaus (1 t/m 8)
   for (let i = 1; i <= 8; i++) {
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = (i === currentRobotLevel ? 'active' : '');
+    btn.className = i === currentRobotLevel ? 'active' : '';
     btn.textContent = 'Niveau ' + i;
     btn.addEventListener('click', function() {
       currentRobotLevel = i;
@@ -5392,105 +5409,177 @@ function renderRobotStatsUI() {
     btnContainer.appendChild(btn);
   }
 
-// 3. Pas de titels en totalen aan op basis van de modus
-  const isDerbyMode = (currentRobotLevel === 0);
-  
-  // Titel boven de knoppen/totalen
-  document.getElementById('robotActiveLevelTitle').textContent = isDerbyMode ? 'Derby van het huis' : 'Niveau ' + currentRobotLevel;
-  
-  const totals = robotDataCache.levelTotals && robotDataCache.levelTotals[currentRobotLevel] 
-    ? robotDataCache.levelTotals[currentRobotLevel] 
-    : { spelerLegs: 0, robotLegs: 0 };
-    
-  // Pas de labels of koppen aan indien nodig, of vul de totalen in
+  const isDerby = currentRobotLevel === 0;
+  document.getElementById('robotActiveLevelTitle').textContent =
+    isDerby ? 'Derby van het huis' : 'Niveau ' + currentRobotLevel;
+  document.getElementById('robotTotalPlayerLabel').textContent =
+    isDerby ? 'Thijs gewonnen legs' : 'Jouw gewonnen legs';
+  document.getElementById('robotTotalRobotLabel').textContent =
+    isDerby ? 'Bas gewonnen legs' : 'Robot gewonnen legs';
+
+  const totals = robotDataCache.levelTotals && robotDataCache.levelTotals[currentRobotLevel]
+    ? robotDataCache.levelTotals[currentRobotLevel] : { spelerLegs: 0, robotLegs: 0 };
   document.getElementById('robotTotalPlayerLegs').textContent = totals.spelerLegs || 0;
   document.getElementById('robotTotalRobotLegs').textContent = totals.robotLegs || 0;
 
-  // 4. Beste en Slechtste Wedstrijd/Sessie berekenen
-  const sessions = robotDataCache.sessions || [];
-  const levelSessions = sessions.filter(s => Number(s.niveau) === Number(currentRobotLevel));
+  const setTotalsWrap = document.getElementById('derbySetTotals');
+  setTotalsWrap.style.display = isDerby ? 'flex' : 'none';
+  setTotalsWrap.classList.toggle('hidden', !isDerby);
+  document.getElementById('derbyThijsSets').textContent = totals.thijsSets || 0;
+  document.getElementById('derbyBasSets').textContent = totals.basSets || 0;
+
+  const averageWrap = document.getElementById('derbyAverageTotals');
+  const sortWrap = document.getElementById('derbySortWrap');
+  averageWrap.style.display = isDerby ? 'flex' : 'none';
+  averageWrap.classList.toggle('hidden', !isDerby);
+  sortWrap.style.display = isDerby ? 'block' : 'none';
+  sortWrap.classList.toggle('hidden', !isDerby);
+  document.getElementById('derbyThijsAverage').textContent =
+    Number(totals.thijsAverage || 0) ? Number(totals.thijsAverage).toFixed(2) : '—';
+  document.getElementById('derbyBasAverage').textContent =
+    Number(totals.basAverage || 0) ? Number(totals.basAverage).toFixed(2) : '—';
+
+  const allSessions = robotDataCache.sessions || [];
+  let levelSessions = allSessions.filter(s => Number(s.niveau) === Number(currentRobotLevel));
+  if (isDerby) {
+    const sort = document.getElementById('derbySort').value;
+    levelSessions = [...levelSessions].sort((a, b) => {
+      if (sort === 'thijsDesc') return (b.thijsAverage || 0) - (a.thijsAverage || 0);
+      if (sort === 'thijsAsc') return (a.thijsAverage || 0) - (b.thijsAverage || 0);
+      if (sort === 'basDesc') return (b.basAverage || 0) - (a.basAverage || 0);
+      if (sort === 'basAsc') return (a.basAverage || 0) - (b.basAverage || 0);
+      return String(b.datum || '').localeCompare(String(a.datum || ''));
+    });
+  }
 
   if (levelSessions.length > 0) {
     const sortedByDiff = [...levelSessions].sort((a, b) => b.verschil - a.verschil);
     const best = sortedByDiff[0];
     const worst = sortedByDiff[sortedByDiff.length - 1];
-
-    const bestDate = best.datum ? best.datum.split(' ')[0] : '';
-    const worstDate = worst.datum ? worst.datum.split(' ')[0] : '';
-
-    // Dynamisch label: in Derbymodus tonen we 'sets tegenstander', anders 'legs'
-    const scoreTextBest = isDerbyMode ? `${best.spelerLegs} - ${best.robotLegs} sets` : `${best.spelerLegs} - ${best.robotLegs} legs`;
-    const scoreTextWorst = isDerbyMode ? `${worst.spelerLegs} - ${worst.robotLegs} sets` : `${worst.spelerLegs} - ${worst.robotLegs} legs`;
-
-    document.getElementById('robotBestSessionInfo').innerHTML = 
-      `<strong>${scoreTextBest}</strong> (Verschil: +${best.verschil})<br><small class="muted">${bestDate}</small>`;
-    
-    document.getElementById('robotWorstSessionInfo').innerHTML = 
-      `<strong>${scoreTextWorst}</strong> (Verschil: ${worst.verschil})<br><small class="muted">${worstDate}</small>`;
+    const bestScore = isDerby ? `${best.thijsSets || 0} - ${best.basSets || 0} sets` :
+      `${best.spelerLegs} - ${best.robotLegs} legs`;
+    const worstScore = isDerby ? `${worst.thijsSets || 0} - ${worst.basSets || 0} sets` :
+      `${worst.spelerLegs} - ${worst.robotLegs} legs`;
+    document.getElementById('robotBestSessionInfo').innerHTML =
+      `<strong>${bestScore}</strong><br><small class="muted">${best.datum || ''}</small>`;
+    document.getElementById('robotWorstSessionInfo').innerHTML =
+      `<strong>${worstScore}</strong><br><small class="muted">${worst.datum || ''}</small>`;
   } else {
-    document.getElementById('robotBestSessionInfo').textContent = isDerbyMode ? 'Nog geen Derby van het huis gespeeld' : 'Nog geen sessies gespeeld';
-    document.getElementById('robotWorstSessionInfo').textContent = isDerbyMode ? 'Nog geen Derby van het huis gespeeld' : 'Nog geen sessies gespeeld';
+    document.getElementById('robotBestSessionInfo').textContent =
+      isDerby ? 'Nog geen Derby-sessies opgeslagen' : 'Nog geen sessies gespeeld';
+    document.getElementById('robotWorstSessionInfo').textContent =
+      isDerby ? 'Nog geen Derby-sessies opgeslagen' : 'Nog geen sessies gespeeld';
   }
 
-  // 5. Render de sessie/wedstrijdenlijst
-  const listContainer = document.getElementById('robotSessionsList');
-  listContainer.innerHTML = '';
-
-  if (levelSessions.length === 0) {
-    const emptyText = isDerbyMode ? 'Nog geen wedstrijden gespeeld in de Derby van het huis.' : 'Nog geen sessies gespeeld op niveau ' + currentRobotLevel + '.';
-    listContainer.innerHTML = `<p class="empty">${emptyText}</p>`;
+  const list = document.getElementById('robotSessionsList');
+  list.innerHTML = '';
+  if (!levelSessions.length) {
+    list.innerHTML = `<p class="empty">${isDerby ? 'Nog geen Derby-sessies ingevoerd.' : 'Nog geen sessies gespeeld op niveau ' + currentRobotLevel + '.'}</p>`;
     return;
   }
 
-  levelSessions.forEach(session => {
-    const cleanDate = session.datum ? session.datum.split(' ')[0] : '';
-    const diffText = session.verschil >= 0 ? '+' + session.verschil : session.verschil;
-    
-    // Hier passen we de tekst aan: 'sets tegenstander' in plaats van 'robot legs'
-    const scoreLabel = isDerbyMode 
-      ? `Jij ${session.spelerLegs} - ${session.robotLegs} Tegenstander (sets)` 
-      : `${session.spelerLegs} - ${session.robotLegs} legs`;
-
-    const item = document.createElement('div');
-    item.className = 'session-item';
-    item.style.cssText = 'display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,0.1);';
-    
-    item.innerHTML = `
-      <div>
-        <strong>${scoreLabel}</strong> (Verschil: ${diffText})
-        <br><small class="muted">${cleanDate}</small>
-      </div>
-      <div style="display: flex; gap: 6px;">
-        <button class="button secondary-btn" style="padding: 4px 10px; font-size: 12px;" onclick="openRobotSessionModal('${session.sessionId}', ${session.niveau}, ${session.spelerLegs}, ${session.robotLegs})">Bewerken</button>
-        <button class="button" style="padding: 4px 10px; font-size: 12px; background: #dc2626; color: white;" onclick="promptDeleteSession('${session.sessionId}')">Verwijderen</button>
-      </div>
-    `;
-    listContainer.appendChild(item);
+  levelSessions.forEach(item => {
+    const row = document.createElement('div');
+    row.className = 'session-item';
+    row.style.cssText = 'padding:12px 0;border-bottom:1px solid rgba(255,255,255,.1);';
+    if (isDerby) {
+      const setsHtml = (item.setData || []).map((set, index) =>
+        `<div style="font-size:12px;color:var(--muted,#aaa);margin-top:3px;">Set ${index + 1}: ${set.winner} won · legs ${set.thijsLegs}-${set.basLegs} · gemiddelden Thijs ${Number(set.thijsAvg).toFixed(2)} / Bas ${Number(set.basAvg).toFixed(2)}</div>`
+      ).join('');
+      row.innerHTML = `
+        <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
+          <div style="min-width:0;">
+            <strong>Thijs ${item.thijsSets || 0} - ${item.basSets || 0} Bas (sets)</strong>
+            <div style="font-size:13px;margin-top:3px;">Legs: Thijs ${item.spelerLegs} - Bas ${item.robotLegs}</div>
+            <div style="font-size:13px;">Gemiddelde: Thijs ${Number(item.thijsAverage || 0).toFixed(2)} · Bas ${Number(item.basAverage || 0).toFixed(2)}</div>
+            <small class="muted">${item.datum || ''}</small>${setsHtml}
+            ${!(item.setData || []).length ? '<div class="muted" style="font-size:12px;">Oude sessie: setdetails zijn niet beschikbaar.</div>' : ''}
+          </div>
+          <div style="display:flex;gap:5px;flex-shrink:0;">
+            <button class="button secondary-btn" style="padding:4px 8px;font-size:12px;" onclick="openRobotSessionModal('${item.sessionId}',0,${item.spelerLegs},${item.robotLegs})">Bewerken</button>
+            <button class="button" style="padding:4px 8px;font-size:12px;background:#dc2626;color:white;" onclick="promptDeleteSession('${item.sessionId}')">Verwijderen</button>
+          </div>
+        </div>`;
+    } else {
+      const diff = item.verschil >= 0 ? '+' + item.verschil : item.verschil;
+      row.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <div><strong>${item.spelerLegs} - ${item.robotLegs} legs</strong> (Verschil: ${diff})<br><small class="muted">${item.datum || ''}</small></div>
+          <div style="display:flex;gap:5px;">
+            <button class="button secondary-btn" style="padding:4px 8px;font-size:12px;" onclick="openRobotSessionModal('${item.sessionId}',${item.niveau},${item.spelerLegs},${item.robotLegs})">Bewerken</button>
+            <button class="button" style="padding:4px 8px;font-size:12px;background:#dc2626;color:white;" onclick="promptDeleteSession('${item.sessionId}')">Verwijderen</button>
+          </div>
+        </div>`;
+    }
+    list.appendChild(row);
   });
 }
+
+function addDerbySetRow(set = {}) {
+  const container = document.getElementById('derbySetsContainer');
+  const index = container.children.length + 1;
+  const wrap = document.createElement('div');
+  wrap.className = 'card derby-set-row';
+  wrap.style.cssText = 'padding:12px;margin:10px 0;background:rgba(255,255,255,.04);';
+  wrap.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <strong>Set ${index}</strong>
+      <button type="button" class="button" style="background:#dc2626;color:white;padding:3px 8px;" onclick="this.closest('.derby-set-row').remove();renumberDerbySets();">Verwijderen</button>
+    </div>
+    <label>Winnaar van de set</label>
+    <select class="derby-winner input-field" style="width:100%;padding:8px;margin:4px 0 8px;">
+      <option value="">Kies winnaar</option>
+      <option value="Thijs" ${set.winner === 'Thijs' ? 'selected' : ''}>Thijs</option>
+      <option value="Bas" ${set.winner === 'Bas' ? 'selected' : ''}>Bas</option>
+    </select>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+      <div><label>Thijs gewonnen legs</label><input class="derby-thijs-legs input-field" type="number" min="0" value="${Number(set.thijsLegs || 0)}" style="width:100%;padding:8px;"></div>
+      <div><label>Bas gewonnen legs</label><input class="derby-bas-legs input-field" type="number" min="0" value="${Number(set.basLegs || 0)}" style="width:100%;padding:8px;"></div>
+      <div><label>Gemiddelde Thijs</label><input class="derby-thijs-avg input-field" type="number" min="0" step="0.01" value="${set.thijsAvg || ''}" placeholder="Bijv. 72.45" style="width:100%;padding:8px;"></div>
+      <div><label>Gemiddelde Bas</label><input class="derby-bas-avg input-field" type="number" min="0" step="0.01" value="${set.basAvg || ''}" placeholder="Bijv. 68.20" style="width:100%;padding:8px;"></div>
+    </div>`;
+  container.appendChild(wrap);
+  renumberDerbySets();
+}
+
+function renumberDerbySets() {
+  document.querySelectorAll('#derbySetsContainer .derby-set-row').forEach((row, i) => {
+    const title = row.querySelector('strong');
+    if (title) title.textContent = 'Set ' + (i + 1);
+  });
+}
+
 function openRobotSessionModal(sessionId = '', level = currentRobotLevel, pLegs = 0, rLegs = 0) {
   document.getElementById('robotEditSessionId').value = sessionId;
   document.getElementById('robotModalLevel').value = level;
   document.getElementById('robotModalPlayerLegs').value = pLegs;
   document.getElementById('robotModalRobotLegs').value = rLegs;
   document.getElementById('robotModalCode').value = '';
-  
-  const isDerby = (Number(level) === 0);
-  
-  const titleType = isDerby ? 'Derby van het huis' : 'Sessie';
-  document.getElementById('robotModalTitle').textContent = sessionId ? `${titleType} Bewerken` : `Nieuwe ${titleType} Toevoegen`;
-  
-  // 👉 DEZE REGELS ZORGEN VOOR DE JUISTE LABELS:
-  document.getElementById('labelPlayerScore').textContent = isDerby ? 'Jouw gewonnen sets:' : 'Jouw gewonnen legs:';
-  document.getElementById('labelRobotScore').textContent = isDerby ? 'Sets Tegenstander:' : 'Robot gewonnen legs:';
-
+  const isDerby = Number(level) === 0;
+  document.getElementById('robotModalTitle').textContent =
+    sessionId ? (isDerby ? 'Derby-sessie bewerken' : 'Sessie bewerken') :
+    (isDerby ? 'Nieuwe Derby-sessie' : 'Nieuwe sessie');
+  document.getElementById('robotNormalFields').style.display = isDerby ? 'none' : 'block';
+  document.getElementById('derbySetFields').style.display = isDerby ? 'block' : 'none';
+  document.getElementById('robotCodeWrap').style.display = isDerby ? 'none' : 'block';
+  document.getElementById('labelPlayerScore').textContent = 'Jouw gewonnen legs:';
+  document.getElementById('labelRobotScore').textContent = 'Robot gewonnen legs:';
   const deleteBtn = document.getElementById('robotDeleteBtn');
-  if (deleteBtn) {
-    deleteBtn.style.display = sessionId ? 'block' : 'none';
-  }
+  if (deleteBtn) deleteBtn.style.display = sessionId ? 'block' : 'none';
 
+  const container = document.getElementById('derbySetsContainer');
+  container.innerHTML = '';
+  if (isDerby) {
+    const existing = (robotDataCache.sessions || []).find(s => String(s.sessionId) === String(sessionId));
+    if (existing && existing.setData && existing.setData.length) {
+      existing.setData.forEach(set => addDerbySetRow(set));
+    } else {
+      addDerbySetRow();
+    }
+  }
   document.getElementById('robotSessionModal').style.display = 'flex';
 }
+
 function closeRobotSessionModal() {
   document.getElementById('robotSessionModal').style.display = 'none';
 }
@@ -5498,17 +5587,10 @@ function closeRobotSessionModal() {
 function promptDeleteSession(sessionId) {
   const session = getSession();
   if (!session || !session.playerName) return;
-
   const code = prompt('Vul je persoonlijke code in om deze sessie te verwijderen:');
   if (code === null) return;
-
-  if (!code.trim()) {
-    alert('Je moet je code invullen om te kunnen verwijderen.');
-    return;
-  }
-
+  if (!code.trim()) { alert('Je moet je code invullen om te kunnen verwijderen.'); return; }
   if (!confirm('Weet je zeker dat je deze sessie wilt verwijderen?')) return;
-
   google.script.run
     .withSuccessHandler(function(updatedData) {
       robotDataCache = updatedData;
@@ -5520,17 +5602,33 @@ function promptDeleteSession(sessionId) {
     .deleteRobotSession(session.playerName, sessionId, code);
 }
 
+function deleteCurrentRobotSession() {
+  const id = document.getElementById('robotEditSessionId').value;
+  if (id) promptDeleteSession(id);
+}
+
 function submitRobotSession() {
   const session = getSession();
   if (!session || !session.playerName) return;
-
   const sessionId = document.getElementById('robotEditSessionId').value;
   const level = Number(document.getElementById('robotModalLevel').value);
-  const pLegs = Number(document.getElementById('robotModalPlayerLegs').value);
-  const rLegs = Number(document.getElementById('robotModalRobotLegs').value);
   const code = document.getElementById('robotModalCode').value;
+  let pLegs = Number(document.getElementById('robotModalPlayerLegs').value);
+  let rLegs = Number(document.getElementById('robotModalRobotLegs').value);
+  let setData = [];
 
-  if (isNaN(pLegs) || isNaN(rLegs) || pLegs < 0 || rLegs < 0) {
+  if (level === 0) {
+    setData = Array.from(document.querySelectorAll('#derbySetsContainer .derby-set-row')).map(row => ({
+      winner: row.querySelector('.derby-winner').value,
+      thijsLegs: Number(row.querySelector('.derby-thijs-legs').value),
+      basLegs: Number(row.querySelector('.derby-bas-legs').value),
+      thijsAvg: Number(row.querySelector('.derby-thijs-avg').value),
+      basAvg: Number(row.querySelector('.derby-bas-avg').value)
+    }));
+    if (!setData.length) { alert('Voeg minimaal één set toe.'); return; }
+    pLegs = setData.reduce((sum, s) => sum + s.thijsLegs, 0);
+    rLegs = setData.reduce((sum, s) => sum + s.basLegs, 0);
+  } else if (!Number.isFinite(pLegs) || !Number.isFinite(rLegs) || pLegs < 0 || rLegs < 0) {
     alert('Vul geldige scores in.');
     return;
   }
@@ -5541,26 +5639,16 @@ function submitRobotSession() {
     closeRobotSessionModal();
     renderRobotStatsUI();
   };
-
   const errorHandler = function(err) {
     alert('Fout bij opslaan: ' + (err.message || err));
   };
-
-  // 👉 HIER ZIT DE SLIMME TRUC:
-  // Als niveau 0 is, slaan we het op onder de gezamenlijke naam "Derby_Huis"
-  // Anders gebruiken we gewoon je eigen spelersnaam voor de robot.
-  const targetPlayerName = (level === 0) ? 'Derby_Huis' : session.playerName;
-
+  const targetPlayerName = level === 0 ? 'Derby_Huis' : session.playerName;
   if (sessionId) {
-    google.script.run
-      .withSuccessHandler(handler)
-      .withFailureHandler(errorHandler)
-      .updateRobotSession(targetPlayerName, sessionId, level, pLegs, rLegs, code);
+    google.script.run.withSuccessHandler(handler).withFailureHandler(errorHandler)
+      .updateRobotSession(targetPlayerName, sessionId, level, pLegs, rLegs, code, setData);
   } else {
-    google.script.run
-      .withSuccessHandler(handler)
-      .withFailureHandler(errorHandler)
-      .saveRobotSession(targetPlayerName, level, pLegs, rLegs, code);
+    google.script.run.withSuccessHandler(handler).withFailureHandler(errorHandler)
+      .saveRobotSession(targetPlayerName, level, pLegs, rLegs, code, setData);
   }
 }
 
@@ -5582,28 +5670,5 @@ function goBackToMyRecords() {
 
 
 </script>
-  <div id="robotSessionModal" class="modal" style="display: none;">
-  <div class="modal-content">
-    <h3 id="robotModalTitle">Sessie Toevoegen</h3>
-    <input type="hidden" id="robotEditSessionId">
-    <input type="hidden" id="robotModalLevel">
-
-    <!-- GEBRUIK DEZE EXACTE ID'S VOOR DE LABELS -->
-    <label id="labelPlayerScore" for="robotModalPlayerLegs">Jouw gewonnen legs:</label>
-    <input type="number" id="robotModalPlayerLegs" min="0" value="0">
-
-    <label id="labelRobotScore" for="robotModalRobotLegs">Robot gewonnen legs:</label>
-    <input type="number" id="robotModalRobotLegs" min="0" value="0">
-
-    <label for="robotModalCode">Persoonlijke code:</label>
-    <input type="password" id="robotModalCode" placeholder="Jouw code">
-
-    <div class="modal-actions" style="margin-top: 15px; display: flex; gap: 10px;">
-      <button type="button" class="button primary-btn" onclick="submitRobotSession()">Opslaan</button>
-      <button type="button" class="button secondary-btn" onclick="closeRobotSessionModal()">Annuleren</button>
-      <button type="button" id="robotDeleteBtn" class="button" style="background: #dc2626; color: white; display: none;" onclick="promptDeleteSession(document.getElementById('robotEditSessionId').value)">Verwijderen</button>
-    </div>
-  </div>
-</div>
 </body>
 </html>
